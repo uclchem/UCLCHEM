@@ -239,6 +239,7 @@ CONTAINS
         real(dp) :: h2form_CT_vol, h2form_LH_vol, h2form_ER_vol  ! per-mechanism volumetric H2 formation rates [cm^-3 s^-1]
         real(dp) :: h2form_heat  ! mechanism-weighted H2 formation heating [erg cm^-3 s^-1]
         real(dp) :: h2heatfac, h2_denom  ! H&M79 eq. 6.45 thermalization efficiency factor
+        real(dp) :: distance_per_point
 
         ! write(*,*) "update Chemistry ..."
         !Integration can fail in a way that we can manage. Allow maxLoops tries before giving up.
