@@ -33,6 +33,15 @@ repos:
         name: "[correctness] Check CI scripts"
         description: "Check for syntax errors in CI scripts"
 
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    # Using shellcheck-py instead of just shellcheck because shellcheck failed locally
+    # because of missing docker executable.
+    rev: v0.11.0.1-1
+    hooks:
+      - id: shellcheck
+        name: "[correctness] Check shell scripts"
+        description: "Check for syntax and style errors in shell scripts"
+
   - repo: https://github.com/crate-ci/typos
     rev: v1
     hooks:
