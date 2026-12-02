@@ -26,6 +26,13 @@ repos:
         stages: [pre-commit]
         pass_filenames: false
 
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        name: "[correctness] Check CI scripts"
+        description: "Check for syntax errors in CI scripts"
+
   - repo: https://github.com/crate-ci/typos
     rev: v1
     hooks:
@@ -94,3 +101,4 @@ repos:
       - id: nbstripout
         name: "[assets] Strip notebook outputs"
         description: "Remove cell outputs and metadata from .ipynb files (legacy support)"
+
