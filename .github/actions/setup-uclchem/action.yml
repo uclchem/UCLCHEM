@@ -53,7 +53,7 @@ runs:
       # so the "build" group (meson-python, meson, ninja, numpy) must be in the env.
       shell: bash
       run: |
-        uv pip install --group build pytest pytest-timeout pytest-xdist pytest-github-actions-annotate-failures
+        uv pip install --group build pip pytest pytest-timeout pytest-xdist pytest-github-actions-annotate-failures
 
     - name: "[build:package] Install UCLCHEM package"
       if: ${{ inputs.install-package == 'true' }}

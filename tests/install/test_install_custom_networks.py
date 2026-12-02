@@ -273,7 +273,7 @@ def test_network_cloud_model_runs(uclchem_root, network_name, settings_file):
 
     # Step 2: Reinstall to recompile the Fortran extension
     result = subprocess.run(
-        "pip install .",
+        f"{sys.executable} -m pip install .",
         shell=True,
         text=True,
         capture_output=True,

@@ -5,9 +5,7 @@
 #Create markdown file for UCLCHEM docs from the docstrings in the python module
 api_file=notebooks/start-pythonapi.md
 echo "---" > $api_file
-echo "id: pythonapi" >> $api_file
-echo "title: Python Reference" >> $api_file
-echo "---" >> $api_file
+{ echo "---"; echo "id: pythonapi"; echo "title: Python Reference"; echo "---";} >> $api_file
 pydoc-markdown -p uclchem --render-toc >> $api_file
 sed -i 's|# Table of Contents|# Python API|g' $api_file
 #get rid of version entries in the markdown
@@ -30,8 +28,8 @@ find notebooks/*.md -exec python utils/remove_table_styles.py  {} +
 find notebooks/*.md -exec sed -i 's/{/\\{/g' {} +
 find notebooks/*.md -exec sed -i 's/}/\\}/g' {} +
 
-mv notebooks/*files/*.png $1/website/docs/assets
-cp notebooks/assets/* $1/website/docs/assets
+mv notebooks/*files/*.png "$1"/website/docs/assets
+cp notebooks/assets/* "$1"/website/docs/assets
 
-mv notebooks/*.md $1/website/docs
+mv notebooks/*.md "$1"/website/docs
 rm -r notebooks/*files/
