@@ -166,10 +166,7 @@ contains
         if (.NOT. (enable_radiative_transfer .AND. points>1)) then
             !calculate column density. Remember dstep counts from core center to edge
             !and coldens should be amount of gas from edge to parcel.
-            coldens(dstep)=cloudSize/real(points)*density(dstep)
-
-            ! add previous column densities to current as we move into cloud to get total
-            if (dstep < points) coldens(dstep)=coldens(dstep)+coldens(dstep-1)
+            coldens(dstep)=real(points-dstep+1)*cloudSize/real(points)*density(dstep)
 
             av(dstep)= get_av(baseAv, coldens(dstep))
         end if

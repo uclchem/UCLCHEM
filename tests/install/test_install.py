@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -18,7 +19,7 @@ def test_package_installation():
     )
 
     # Install the package using pip
-    install_command = "pip install ."
+    install_command = f"{sys.executable} -m pip install ."
     result = subprocess.run(install_command, shell=True, text=True, capture_output=True)
 
     # Check if the installation was successful

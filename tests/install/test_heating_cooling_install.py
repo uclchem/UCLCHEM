@@ -115,7 +115,7 @@ class TestInstallWithHeating:
     @pytest.mark.timeout(600)
     def test_pip_install_succeeds(self):
         """Install UCLCHEM with the regenerated Fortran sources."""
-        result = _run("pip install .", cwd=UCLCHEM_ROOT_DIR)
+        result = _run(f"{sys.executable} -m pip install .", cwd=UCLCHEM_ROOT_DIR)
         assert result.returncode == 0, (
             f"pip install failed:\nSTDOUT:\n{result.stdout}\nSTDERR:\n{result.stderr}"
         )
