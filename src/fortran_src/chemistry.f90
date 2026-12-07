@@ -300,26 +300,26 @@ contains
             !First sum the total column density over all points further towards edge of cloud
             !(point 1 is core, point N is edge, so edge side is dstep+1:points)
             distance_per_point = cloudSize/real(points)
-            IF (dstep.lt.points) THEN
+            if (dstep<points) then
                 h2ColToCell=(sum(abund(nh2,dstep+1:points)*density(dstep+1:points)))*distance_per_point
                 coColToCell=(sum(abund(nco,dstep+1:points)*density(dstep+1:points)))*distance_per_point
                 cColToCell=(sum(abund(nc,dstep+1:points)*density(dstep+1:points)))*distance_per_point
-            ELSE
+            else
                 h2ColToCell=0.0
                 coColToCell=0.0
                 cColToCell=0.0
-            ENDIF
+            end if
             !then add half the column density of the current point to get average in this "cell"
-            h2Col=h2ColToCell+0.5*abund(nh2,dstep)*density(dstep)*distance_per_point
-            coCol=coColToCell+0.5*abund(nco,dstep)*density(dstep)*distance_per_point
-            cCol=cColToCell+0.5*abund(nc,dstep)*density(dstep)*distance_per_point
+            h2Col=h2ColToCell+abund(nh2,dstep)*density(dstep)*distance_per_point/2_dp
+            coCol=coColToCell+abund(nco,dstep)*density(dstep)*distance_per_point/2_dp
+            cCol=cColToCell+abund(nc,dstep)*density(dstep)*distance_per_point/2_dp
 
             ! Postprocessed tracers have column densities provided
             if (lusecoldens) then
-               h2col = lnh2(tstep)
-               coCol = lnco(tstep)
-               ! ccol = lnc(dstep, tstep) ! TODO enable C column density support
-               cCol = lnh(tstep) * abund(nc,dstep) ! No C column densities yet...
+                h2col = lnh2(tstep)
+                coCol = lnco(tstep)
+                ! ccol = lnc(dstep, tstep) ! TODO enable C column density support
+                cCol = lnh(tstep) * abund(nc,dstep)  ! No C column densities yet...
             end if
 
             !Reset surface and bulk values in case of integration error or sputtering

@@ -70,4 +70,3 @@ def test_1d_cloud_correct_column_densities():
         assert np.isclose(row["Av"], ref["Av"], atol=1e-9)
         assert np.isclose(row["C+"], ref["C+"], atol=1e-6)
         assert np.isclose(row["CO"], ref["CO"], atol=1e-6)
->>>>>>> develop
