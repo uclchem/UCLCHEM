@@ -162,6 +162,9 @@ SPECNAME_VALUE_FORMAT = "%9.5E"
 # Model registration is intended to prevent code injection during loading time.
 REGISTRY: dict[str, type[AbstractModel]] = {}
 
+_MP_CTX = mp.get_context("forkserver")
+_MP_CTX.set_forkserver_preload(["numpy", "pandas", "uclchem", "xarray"])
+
 
 def register_model(cls: type[AbstractModel]) -> type[AbstractModel]:
     """Register a new model in the model registry.
@@ -1681,9 +1684,8 @@ class AbstractModel(ABC):
 
             snapshot = create_snapshot()
             init_kwargs = self._create_init_dict()
-            ctx = mp.get_context("spawn")
-            result_queue = ctx.Queue()
-            self._proc_handle = ctx.Process(
+            result_queue = _MP_CTX.Queue()
+            self._proc_handle = _MP_CTX.Process(
                 target=_worker_entry,
                 args=(
                     self.model_type,
@@ -1893,11 +1895,10 @@ class AbstractModel(ABC):
         """
         if self._data is not None and not bool(self._pickle_dict):
             for v in self._data.variables:
-                if np.shape(self._data[v].values) != ():
-                    if isinstance(self._data[v].values, tuple):
-                        self._pickle_dict[v] = self._data[v].values[1].tolist()
-                    else:
-                        self._pickle_dict[v] = self._data[v].values.tolist()
+                values = self._data[v].values
+                if np.shape(values) != ():
+                    arr = np.asarray(values[1] if isinstance(values, tuple) else values)
+                    self._pickle_dict[v] = arr.tolist() if arr.dtype == object else arr
                 else:
                     self._pickle_dict[v] = self._data[v].item()
             # Save metadata separately for pickle roundtrip
@@ -4596,6 +4597,10 @@ class _NoDaemonProcess(mp.Process):
 
 
 class NoDaemonPool(mp_pool.Pool):  # noqa
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("context", _MP_CTX)
+        super.__init__(*args, **kwargs)
+
     @staticmethod
     def Process(ctx, *args, **kwargs):  # noqa
         return _NoDaemonProcess(*args, **kwargs)
@@ -4873,7 +4878,9 @@ class GridRunner:
             self.flat_grids,
             self.model_type,
         )
-        PoolClass = NoDaemonPool if self.model_type == "SequentialRunner" else mp.Pool
+        PoolClass = (
+            NoDaemonPool if self.model_type == "SequentialRunner" else _MP_CTX.Pool
+        )
 
         if not self._in_memory:
             file_obj = h5py.File(self.grid_file, "a")

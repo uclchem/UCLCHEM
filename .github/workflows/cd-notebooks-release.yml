@@ -3,28 +3,28 @@ name: Build & Release (Executed Notebooks)
 on:
   push:
     tags:
-      - 'v*'
-      - 'rc*'
+      - "v*"
+      - "rc*"
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Tag or branch to build notebooks for (e.g. v3.5.5 or develop)'
+        description: "Tag or branch to build notebooks for (e.g. v3.5.5 or develop)"
         required: false
-        default: ''
+        default: ""
       retention_days:
-        description: 'Artifact retention days'
+        description: "Artifact retention days"
         required: false
-        default: '365'
+        default: "365"
       create_release:
-        description: 'Attach artifact to a release in UCLCHEM (true/false)'
+        description: "Attach artifact to a release in UCLCHEM (true/false)"
         required: false
-        default: 'true'
+        default: "true"
       release_tag:
-        description: 'Optional explicit release tag name to use when creating or updating a release'
+        description: "Optional explicit release tag name to use when creating or updating a release"
         required: false
-        default: ''
+        default: ""
 
 permissions:
   contents: write
@@ -56,19 +56,19 @@ jobs:
           if [ "${{ github.event_name }}" = "release" ]; then
             TAG="${{ github.event.release.tag_name }}"
             echo "Release tag: $TAG"
-            if echo "$TAG" | grep -q '^docs-'; then
+            if echo "$TAG" | grep -q "^docs-"; then
               # docs-<ref>-... -> extract <ref> (stops at next '-')
-              REF=$(echo "$TAG" | sed -E 's/^docs-([^-]+).*/\1/')
+              REF=$(echo "$TAG" | sed -E "s/^docs-([^-]+).*/\1/")
             else
               REF="$TAG"
             fi
-            echo "ref=$REF" >> $GITHUB_OUTPUT
+            echo "ref=$REF" >> "$GITHUB_OUTPUT"
           elif [ -n "${{ github.event.inputs.ref }}" ]; then
-            echo "ref=${{ github.event.inputs.ref }}" >> $GITHUB_OUTPUT
+            echo "ref=${{ github.event.inputs.ref }}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.ref_type }}" = "tag" ]; then
-            echo "ref=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+            echo "ref=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
           else
-            echo "ref=develop" >> $GITHUB_OUTPUT
+            echo "ref=develop" >> "$GITHUB_OUTPUT"
           fi
 
       - name: "[setup:build] Prepare workspace and install UCLCHEM"
@@ -87,7 +87,7 @@ jobs:
           python -m pip install .
 
           # record commit SHA
-          echo "COMMIT_SHA=$(git rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "COMMIT_SHA=$(git rev-parse --short HEAD)" >> "$GITHUB_ENV"
 
       - name: "[build:notebooks] Prepare notebook sources"
         run: |
@@ -104,13 +104,13 @@ jobs:
       - name: "[build:metadata] Generate build metadata"
         run: |
           REF=${{ steps.pick-ref.outputs.ref }}
-          export BUILD_DATE=$(date -u +%Y%m%d)
-          export BUILD_TS=$(date -u +%Y%m%dT%H%M%SZ)
-          export COMMIT_SHA=${COMMIT_SHA:-$(git rev-parse --short HEAD)}
-          echo "REF=$REF" >> $GITHUB_ENV
-          echo "BUILD_DATE=$BUILD_DATE" >> $GITHUB_ENV
-          echo "BUILD_TS=$BUILD_TS" >> $GITHUB_ENV
-          echo "COMMIT_SHA=$COMMIT_SHA" >> $GITHUB_ENV
+          BUILD_DATE=$(date -u +%Y%m%d)
+          export BUILD_DATE
+          BUILD_TS=$(date -u +%Y%m%dT%H%M%SZ)
+          export BUILD_DATE
+          COMMIT_SHA=${COMMIT_SHA:-$(git rev-parse --short HEAD)}
+          export COMMIT_SHA
+          { echo "REF=$REF"; echo "BUILD_DATE=$BUILD_DATE"; echo "BUILD_TS=$BUILD_TS"; echo "COMMIT_SHA=$COMMIT_SHA";} >> "$GITHUB_ENV"
           python .github/scripts/write_meta.py
 
       - name: "[build:artifact] Set executed notebooks zip name"
@@ -123,7 +123,7 @@ jobs:
           fi
           REF_SAFE=$(echo "$REF_SAFE" | sed -E 's/[^A-Za-z0-9._-]/-/g')
           ZIP_NAME="executed_notebooks-${REF_SAFE}-${COMMIT_SHA:-none}-${BUILD_DATE}.zip"
-          echo "ZIP_NAME=$ZIP_NAME" >> $GITHUB_ENV
+          echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
 
       - name: "[build:artifact] Create notebooks artifact zip"
         run: |

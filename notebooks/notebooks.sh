@@ -25,7 +25,7 @@ show_help() {
 
 cmd_sync() {
     echo -e "${BLUE}Full sync...${NC}"
-    jupytext --sync *.ipynb 2>/dev/null || true
+    jupytext --sync ./*.ipynb 2>/dev/null || true
     echo -e "${GREEN}✓ Done${NC}"
 }
 

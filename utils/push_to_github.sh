@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 
 #not strictly necessary due to .gitignore but I like to clean up
-cd src/fortran_src
+cd src/fortran_src || { echo "Could not find 'src/fortran_src'"; exit 1;}
 make clean
 cd ../..
 
