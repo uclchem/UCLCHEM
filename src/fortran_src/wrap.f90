@@ -1221,7 +1221,7 @@ CONTAINS
                     END DO
                 CASE('writestep')
                     READ(inputValue,*,iostat=successFlag) writeStep
-                CASE('writetimestepinfo','writetimestep')
+                CASE('writetimestepinfo')
                     READ(inputValue,*,iostat=successFlag) writeTimestepInfo
                 CASE('heatingFlag', 'heatingflag')
                     READ(inputValue,*,iostat=successFlag) heatingFlag

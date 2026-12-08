@@ -4532,10 +4532,9 @@ def _run_grid_model(
     with capture_fortran_output(label=f"model_{model_id}", log_file=log_file):
         model_obj = cls(
             **pending_model,
-            run_type=("managed" if model_type == "SequentialRunner" else "external"),
+            run_type="external",
         )
-        if model_type != "SequentialRunner":
-            model_obj.run()
+        model_obj.run()
     model_obj._coordinator_unlink_memory()
     model_obj.pickle()
     return model_id, model_obj
@@ -4599,7 +4598,7 @@ class _NoDaemonProcess(mp.Process):
 class NoDaemonPool(mp_pool.Pool):  # noqa
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("context", _MP_CTX)
-        super.__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
     @staticmethod
     def Process(ctx, *args, **kwargs):  # noqa
@@ -4899,7 +4898,11 @@ class GridRunner:
                 model_id, model_object = result
                 try:
                     model_object.un_pickle()
-                    failed = model_object.success_flag != SuccessFlag.SUCCESS
+                    failed = (
+                        not model_object.success_flag
+                        if isinstance(model_object.success_flag, bool)
+                        else model_object.success_flag != SuccessFlag.SUCCESS
+                    )
                     if failed:
                         if model_object.success_flag is None:
                             msg = "SuccessFlag is None"
