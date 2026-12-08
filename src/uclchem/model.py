@@ -92,7 +92,6 @@ _logger = logging.getLogger(__name__)
 # /UCLCHEM related imports
 # Multiprocessing imports
 import multiprocessing as mp
-import os
 import queue
 import signal
 import traceback
@@ -140,6 +139,7 @@ from uclchem.utils import (
     get_dtype,
     get_fuzzy_unknown_keys,
     get_lowercase_copy,
+    get_number_of_workers,
     get_reaction_table,
     get_species,
     pad_to_length,
@@ -4673,49 +4673,6 @@ class _NoDaemonPool(mp_pool.Pool):
         return _NoDaemonProcess(*args, **kwargs)
 
 
-def get_number_of_grid_workers(max_workers: int = -1) -> int:
-    """Determine the number of grid workers.
-
-    Parameters
-    ----------
-    max_workers : int
-        Maximum number of workers to use in parallel for
-        the grid run. If -1, use ``os.cpu_count()-1`` workers. Default = -1.
-
-    Returns
-    -------
-    int
-        Number of CPU cores to use for grid models.
-
-    Raises
-    ------
-    RuntimeError
-        If ``max_workers`` is -1, but func:`os.cpu_count()` returns None.
-
-    """
-    cpu_count = os.cpu_count()
-    if max_workers == -1:
-        if cpu_count is None:
-            msg = "Could not determine number of CPU cores, but max_workers was -1. Provide max_workers instead."
-            raise RuntimeError(msg)
-        return cpu_count - 1
-
-    if cpu_count is None:
-        warnings.warn(
-            f"Could not determine number of CPU cores. Using {max_workers} workers.",
-            stacklevel=2,
-        )
-        return max_workers
-    if max_workers < cpu_count:
-        return max_workers
-
-    warnings.warn(
-        f"max_workers was given as {max_workers}, which is higher than the number of physical CPU cores on the system ({cpu_count}). Using {cpu_count - 1} instead.",
-        stacklevel=2,
-    )
-    return cpu_count - 1
-
-
 class GridRunner:
     """GridRunner, like SequentialRunner is not an actual uclchem model,.
 
@@ -4787,7 +4744,7 @@ class GridRunner:
         """
         self.model_type = verify_model_type(model_type)
         self.full_parameters = full_parameters
-        self.max_workers = get_number_of_grid_workers(max_workers)
+        self.max_workers = get_number_of_workers(max_workers)
         _logger.debug(f"Number of workers set to {self.max_workers}")
 
         self.grid_file: Path | None

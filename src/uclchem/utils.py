@@ -53,6 +53,8 @@ Use :meth:`SuccessFlag.check_error` to get human-readable error messages.
 
 import enum
 import logging
+import os
+import warnings
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from types import MappingProxyType
@@ -899,3 +901,46 @@ def strip_comment(string: str, comment_char: str = "!") -> str:
         elif ch == comment_char:
             return string[:i].strip()
     return string.strip()
+
+
+def get_number_of_workers(max_workers: int = -1) -> int:
+    """Determine the number of workers.
+
+    Parameters
+    ----------
+    max_workers : int
+        Maximum number of workers to use in parallel.
+        If -1, use ``os.cpu_count()-1`` workers. Default = -1.
+
+    Returns
+    -------
+    int
+        Number of CPU cores to use.
+
+    Raises
+    ------
+    RuntimeError
+        If ``max_workers`` is -1, but func:`os.cpu_count()` returns None.
+
+    """
+    cpu_count = os.cpu_count()
+    if max_workers == -1:
+        if cpu_count is None:
+            msg = "Could not determine number of CPU cores, but max_workers was -1. Provide max_workers instead."
+            raise RuntimeError(msg)
+        return cpu_count - 1
+
+    if cpu_count is None:
+        warnings.warn(
+            f"Could not determine number of CPU cores. Using {max_workers} workers.",
+            stacklevel=2,
+        )
+        return max_workers
+    if max_workers < cpu_count:
+        return max_workers
+
+    warnings.warn(
+        f"'max_workers' was {max_workers}, which is higher than or equal to the number of physical CPU cores on the system ({cpu_count}). Using {cpu_count - 1} workers instead.",
+        stacklevel=2,
+    )
+    return cpu_count - 1
