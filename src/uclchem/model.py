@@ -163,6 +163,7 @@ SPECNAME_VALUE_FORMAT = "%9.5E"
 REGISTRY: dict[str, type[AbstractModel]] = {}
 
 _MP_CTX = mp.get_context("forkserver")
+_MP_CTX.set_forkserver_preload(["numpy", "pandas", "uclchem", "xarray"])
 
 
 def register_model(cls: type[AbstractModel]) -> type[AbstractModel]:
