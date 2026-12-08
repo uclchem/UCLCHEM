@@ -183,7 +183,7 @@ def test_grid_runner_postprocessing(tmp_path):
         model_type="Postprocess",
         full_parameters={"param_dict": {}, **param_dict},
         create_grid=False,
-        max_workers=5,
+        max_workers=2,
         delay_run=True,
         grid_file=tmp_path / "grid.h5",
     )

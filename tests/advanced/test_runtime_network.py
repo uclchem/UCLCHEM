@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 import pytest
 import uclchemwrap
@@ -17,7 +19,10 @@ class TestRuntimeNetwork:
 
     def test_get_ice_list_index(self, network: advanced.RuntimeNetwork):
         ice_list_index = network._get_ice_list_index("#H")
-        spec_index_from_ice_list = network.fortran_module.icelist[ice_list_index] - 1
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            spec_index_from_ice_list = network.fortran_module.icelist[ice_list_index] - 1
         spec_index_from_spec_list = network._get_species_index("#H")
         assert spec_index_from_spec_list == spec_index_from_ice_list
 

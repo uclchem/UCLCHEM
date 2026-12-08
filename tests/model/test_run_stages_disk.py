@@ -4,6 +4,7 @@ This test uses outputFile, abundSaveFile, abundLoadFile, and columnFile
 to ensure all model stages work with Fortran disk I/O.
 """
 
+import warnings
 from pathlib import Path
 
 import pandas as pd
@@ -77,9 +78,11 @@ def test_collapse_hotcore_disk(tmp_path):
         "outputFile": str(tmp_path / "stage1-full.dat"),
         "columnFile": str(tmp_path / "stage1-column.dat"),
     }
-    return_code = uclchem.functional.cloud(
-        param_dict=params, out_species=["OH", "OCS", "CO", "CS", "CH3OH"]
-    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return_code = uclchem.functional.cloud(
+            param_dict=params, out_species=["OH", "OCS", "CO", "CS", "CH3OH"]
+        )
     assert return_code[0] == uclchem.utils.SuccessFlag.SUCCESS, (
         f"Stage 1 returned with nonzero exit code {return_code[0]}"
     )
