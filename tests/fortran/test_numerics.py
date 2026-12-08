@@ -20,8 +20,9 @@ def test_evaluate_polynomial():
         coeffs = rng.random(size)
         x = rng.random()
         y_horner = uclchemwrap.numerics.evaluate_polynomial(coeffs, x)
+        y = np.polynomial.Polynomial(coeffs)(x)
 
-        assert y_horner == np.polynomial.Polynomial(coeffs)(x)
+        assert np.isclose(y_horner, y, atol=1e-12, rtol=1e-10)
 
 
 def test_linear_interp():
