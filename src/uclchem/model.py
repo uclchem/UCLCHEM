@@ -1893,11 +1893,10 @@ class AbstractModel(ABC):
         """
         if self._data is not None and not bool(self._pickle_dict):
             for v in self._data.variables:
-                if np.shape(self._data[v].values) != ():
-                    if isinstance(self._data[v].values, tuple):
-                        self._pickle_dict[v] = self._data[v].values[1].tolist()
-                    else:
-                        self._pickle_dict[v] = self._data[v].values.tolist()
+                values = self._data[v].values
+                if np.shape(values) != ():
+                    arr = np.asarray(values[1] if isinstance(values, tuple) else values)
+                    self._pickle_dict[v] = arr.tolist() if arr.dtype == object else arr
                 else:
                     self._pickle_dict[v] = self._data[v].item()
             # Save metadata separately for pickle roundtrip
