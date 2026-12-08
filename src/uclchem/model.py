@@ -4585,7 +4585,7 @@ def _get_grid_parameter_value(model: AbstractModel, key: str) -> Any:
     return model._param_dict[param_key]
 
 
-class _NoDaemonProcess(mp.Process):
+class _NoDaemonProcess(_MP_CTX.Process):  # type: ignore[name-defined]
     @property
     def daemon(self):
         return False
