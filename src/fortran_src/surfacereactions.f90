@@ -10,7 +10,7 @@ module SurfaceReactions
       moleculeIsLinear, formationEnthalpy, LHDEScorrespondingLHreacs, &
       customVdes, customVdiff, THREE_PHASE, inertiaProducts, &
       ngh2, nh2, ngn, ngo, ngoh, nh, ngh
-  use numerics, only: is_equal
+  use numerics, only: is_equal, smooth_max
   !f2py INTEGER, parameter :: dp
   use numerics, only: is_equal, linear_interp
   !f2py INTEGER, parameter :: dp
@@ -207,9 +207,9 @@ contains
     real(dp), intent(in) :: dustTemperature
 
     real(dp) :: reducedMass
-    real(dp) :: reacProb, tunnelProb
+    real(dp) :: reacProb, tunnelProb, classicalProb
     !Calculate classical activation energy barrier exponent
-    reacProb = gama(reacIndx)/dustTemperature
+    classicalProb = gama(reacIndx)/dustTemperature
     !Calculate quantum activation energy barrier exponent
     reducedMass = reducedMasses(reacIndx)
     if ((.NOT. useCustomReducedMass) .OR. (is_equal(reducedMass, MISSING_VALUE_FLOAT))) then
@@ -220,7 +220,7 @@ contains
     tunnelProb = 2.0_dp *CHEMICAL_BARRIER_THICKNESS/REDUCED_PLANCK * sqrt(2.0_dp*AMU*reducedMass*K_BOLTZ*gama(reacIndx))
 
     !Choose fastest between classical and tunneling
-    if (reacProb>tunnelProb) reacProb=tunnelProb
+    reacProb = smooth_max(reacProb, tunnelProb)
   end function getReactionProbability
 
   pure function getDiffusionReactionRateConstant(reacIndx,dustTemperature) result(diffusionReactionRateConstant)

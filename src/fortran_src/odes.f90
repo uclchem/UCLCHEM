@@ -3,6 +3,7 @@ module ODES
     use f2py_constants, only: nReac, nSpec
     use network, only: refractoryList, bulkList, surfaceList, REACTIONRATE, &
         nSurface, nBulk
+    use numerics, only: smooth_max, smooth_min
     use surfacereactions, only: useGarrod2011Transfer, NUM_SITES_PER_GRAIN, GAS_DUST_DENSITY_RATIO
 
     implicit none
@@ -25,16 +26,16 @@ contains
         ! Without it, safeMantle/safeBulk can end up smaller than one ice species' own
         ! abundance, so that species' /safeMantle or /safeBulk normalized rate exceeds 1
         ! and desorbs more of itself than exists.
-        safeMantle = MAX(MIN_ABUND, sum(Y(surfaceList)), MAXVAL(Y(surfaceList)))
-        safeBulk   = MAX(MIN_ABUND, sum(Y(bulkList)), MAXVAL(Y(bulkList)))
+        safeMantle = smooth_max(MIN_ABUND, sum(Y(surfaceList)), smooth_max(Y(surfaceList)))
+        safeBulk   = smooth_max(MIN_ABUND, sum(Y(bulkList)), smooth_max(Y(bulkList)))
         if (refractoryList(1) > 0) then
-            safeBulk = MAX(MIN_ABUND, safeBulk - SUM(Y(refractoryList)))
+            safeBulk = smooth_max(MIN_ABUND, safeBulk - SUM(Y(refractoryList)))
         end if
         ! Warm-up stiffness guards (see Notes in build_ode_string's docstring).
         mantleEmpty = (safeMantle <= 1.0e4_dp * MIN_ABUND)
         bulkEmpty   = (safeBulk   <= 1.0e4_dp * MIN_ABUND)
-        ratioSurfaceToBulk   = MIN(1.0_dp, safeMantle/safeBulk)
-        bulkLayersReciprocal = MIN(1.0_dp, NUM_SITES_PER_GRAIN/(GAS_DUST_DENSITY_RATIO*safeBulk))
+        ratioSurfaceToBulk   = smooth_min(1.0_dp, safeMantle/safeBulk)
+        bulkLayersReciprocal = smooth_min(1.0_dp, NUM_SITES_PER_GRAIN/(GAS_DUST_DENSITY_RATIO*safeBulk))
         totalSwap=(RATE_CONSTANTS(1)*MAX(0.0_dp, Y(253))+RATE_CONSTANTS(2)&
     &*MAX(0.0_dp, Y(265))+RATE_CONSTANTS(3)*MAX(0.0_dp, Y(267))+RATE_CONSTANTS(4)&
     &*MAX(0.0_dp, Y(268))+RATE_CONSTANTS(5)*MAX(0.0_dp, Y(272))+RATE_CONSTANTS(6)&

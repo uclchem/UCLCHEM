@@ -85,3 +85,38 @@ def test_pair_insertion_sort_with_perm():
 
         assert np.all(x == x_sort)
         assert np.all(perms == x_argsort + 1)
+
+
+def test_smooth_max_real_scale_invariant():
+    rng = np.random.default_rng()
+    x = rng.random(2)
+    results = []
+    for order_of_magnitude in [-10, -5, 0, 5, 10]:
+        smooth_max = uclchemwrap.numerics.smooth_max_two_real(
+            x[0] * 10**order_of_magnitude, x[1] * 10**order_of_magnitude
+        )
+        results.append(smooth_max / 10**order_of_magnitude)
+    assert np.allclose(results, results[0])
+
+
+def test_smooth_max_array_scale_invariant():
+    rng = np.random.default_rng()
+    x = rng.random(5)
+    results = []
+    for order_of_magnitude in [-10, -5, 0, 5, 10]:
+        smooth_max = uclchemwrap.numerics.smooth_max_real_1d_array(
+            x * 10**order_of_magnitude
+        )
+        results.append(smooth_max / 10**order_of_magnitude)
+    assert np.allclose(results, results[0])
+
+
+def test_both_smooth_max_give_same_result():
+    rng = np.random.default_rng()
+    for _ in range(10):
+        x = rng.random(2)
+        smooth_max_from_real = uclchemwrap.numerics.smooth_max_two_real(x[0], x[1])
+        smooth_max_from_array = uclchemwrap.numerics.smooth_max_real_1d_array(
+            [x[0], x[1]]
+        )
+        assert smooth_max_from_array == pytest.approx(smooth_max_from_real)

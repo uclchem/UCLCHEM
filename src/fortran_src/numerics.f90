@@ -10,7 +10,82 @@ module numerics
         module procedure SWAP_INTEGER,SWAP_REAL,SWAP_INTEGER_1D_ARRAY,SWAP_REAL_1D_ARRAY,SWAP_INTEGER_2D_ARRAY,SWAP_REAL_2D_ARRAY
     end interface SWAP
 
+    interface smooth_max
+        module procedure smooth_max_two_real, smooth_max_three_real, smooth_max_real_1d_array
+    end interface smooth_max
+
+    interface smooth_min
+        module procedure smooth_min_two_real, smooth_min_real_1d_array
+    end interface smooth_min
+
 contains
+    pure function smooth_max_two_real(a, b) result(smooth_max)
+        real(dp), intent(in) :: a, b
+        real(dp) :: smooth_max
+        real(dp) :: maximum, scale, tau
+        real(dp), parameter :: alpha = 0.1_dp
+
+        scale = max(abs(a), abs(b))
+
+        if (scale == 0.0_dp) then
+            smooth_max = 0.0_dp
+            return
+        end if
+
+        maximum = max(a, b)
+        tau = alpha * scale
+
+        smooth_max = maximum + tau * log( &
+            1.0_dp + exp(-abs(a - b) / tau) &
+        )
+    end function smooth_max_two_real
+
+    pure function smooth_max_three_real(a, b, c) result(smooth_max)
+        real(dp), intent(in) :: a, b, c
+        real(dp) :: smooth_max
+
+        smooth_max = smooth_max_real_1d_array([a, b, c])
+    end function smooth_max_three_real
+
+    pure function smooth_max_real_1d_array(array) result(smooth_max)
+        real(dp), intent(in), dimension(:) :: array
+        real(dp) :: smooth_max
+        real(dp) :: maximum, scale, tau
+        real(dp), parameter :: alpha = 0.1_dp
+
+        if (size(array) == 0) then
+            smooth_max = -huge(1.0_dp)
+            return
+        end if
+
+        scale = maxval(abs(array))
+
+        if (scale == 0.0_dp) then
+            smooth_max = 0.0_dp
+            return
+        end if
+
+        maximum = maxval(array)
+        tau = alpha * scale
+
+        smooth_max = maximum + tau * log( &
+            sum(exp((array - maximum) / tau)) &
+        )
+    end function smooth_max_real_1d_array
+
+    pure function smooth_min_two_real(a, b) result(smooth_min)
+        real(dp), intent(in) :: a, b
+        real(dp) :: smooth_min
+
+        smooth_min = -smooth_max_two_real(-a, -b)
+    end function smooth_min_two_real
+
+    pure function smooth_min_real_1d_array(array) result(smooth_min)
+        real(dp), intent(in), dimension(:) :: array
+        real(dp) :: smooth_min
+
+        smooth_min = -smooth_max_real_1d_array(-array)
+    end function smooth_min_real_1d_array
 
     ! Test that two values are equal, up to machine precision.
     elemental function is_equal(a, b, atol) result(equal)

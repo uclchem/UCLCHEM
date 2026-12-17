@@ -20,7 +20,7 @@ module chemistry
     use heating, only: calculateDustTemp, getTempDot, initializeHeating
     ! allow(use-all)
     use network
-    use numerics, only: is_equal
+    use numerics, only: is_equal, smooth_max
     use odes, only: GETYDOT
     use photoreactions, only: getH2PhotoDissRateConstant, getCOPhotoDissRateConstant, UV_FAC
     use postprocess_mod, only: lusecoldens,usepostprocess,tstep,lnh,lnh2,lnco,lnc
@@ -330,8 +330,8 @@ contains
                 abund(nSurface,dstep)=sum(abund(surfaceList,dstep))
             end if
             !recalculate coefficients for ice processes
-            safeMantle=MAX(MIN_ABUND, abund(nSurface,dstep))
-            safeBulk=MAX(MIN_ABUND, abund(nBulk,dstep))
+            safeMantle=smooth_max(MIN_ABUND, abund(nSurface,dstep))
+            safeBulk=smooth_max(MIN_ABUND, abund(nBulk,dstep))
 
             if (refractoryList(1) > 0) safeBulk=safeBulk-SUM(abund(refractoryList,dstep))
 
@@ -516,8 +516,8 @@ contains
             abstol(iceList) = abstol_ice_factor*abund(iceList,dstep)
             where(abstol(iceList)<abstol_ice_min) abstol(iceList)=abstol_ice_min
             !Physical variables: separate_constants tolerance heuristic (T and nH need looser tolerances)
-            abstol(nSpec+1) = MAX(abstol_phys_factor * ABS(abund(nSpec+1,dstep)), abstol_T_min)
-            abstol(nSpec+2) = MAX(abstol_phys_factor * ABS(abund(nSpec+2,dstep)), abstol_nH_min)
+            abstol(nSpec+1) = smooth_max(abstol_phys_factor * ABS(abund(nSpec+1,dstep)), abstol_T_min)
+            abstol(nSpec+2) = smooth_max(abstol_phys_factor * ABS(abund(nSpec+2,dstep)), abstol_nH_min)
             !Per-component relative tolerances: tight for chemistry, relaxed for physics
             reltol_vec(1:nSpec) = reltol
             reltol_vec(nSpec+1) = reltol_phys
@@ -672,8 +672,8 @@ contains
         end if
 
         !recalculate coefficients for ice processes
-        safeMantle=MAX(MIN_ABUND, Y_safe(nSurface))
-        safeBulk=MAX(MIN_ABUND, Y_safe(nBulk))
+        safeMantle=smooth_max(MIN_ABUND, Y_safe(nSurface))
+        safeBulk=smooth_max(MIN_ABUND, Y_safe(nBulk))
         bulkLayersReciprocal=MIN(1.0_dp, NUM_SITES_PER_GRAIN/(GAS_DUST_DENSITY_RATIO*safeBulk))
         surfaceCoverage=bulkGainFromMantleBuildUp()
         ratioSurfaceToBulk=MIN(1.0_dp, safeMantle/safeBulk)
@@ -764,7 +764,7 @@ contains
                     &  1.5_dp * rate_constants(nR_H2Form_CT) * D**2 * Y(nh) &
                     &+ (0.1_dp + 4.2_dp*h2heatfac) * rate_constants(nR_H2Form_LHDes) * Y(ngh)**2 * D &
                     &+ 0.6_dp * h2heatfac * rate_constants(nR_H2Form_ERDes) * D**2 * Y(nh) * Y(ngh) &
-                    &  / max(safeMantle, MIN_SURFACE_ABUND))
+                    &  / smooth_max(safeMantle, MIN_SURFACE_ABUND))
                 tempDot=getTempDot( &
                                gasTemperature, &                          ! gas temperature
                                D, &                          ! gas density
