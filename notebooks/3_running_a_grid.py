@@ -33,21 +33,20 @@ if not pathlib.Path("./output_3").exists():
 # ### Define Parameter Space
 # First, we define our parameter space. We do this by using numpy arrays or functions to produce a table of all possible combinations of some parameters of interest.
 
-ParameterDictionary = {
+grid_dictionary = {
     "param_dict": {
-        "endatfinaldensity": False,
+        "endAtFinalDensity": False,
         "freefall": False,
-        "initialDens": np.logspace(4, 6, 3),
-        "initialTemp": np.linspace(10, 50, 3),
-        "zeta": np.logspace(1, 3, 3),
+        "initialDens": np.logspace(4, 6, 2),
+        "initialTemp": np.linspace(10, 50, 2),
+        "zeta": np.logspace(1, 3, 2),
         "finalTime": 1.0e6,
         "baseAv": 10,
-        "abstol_min": 1e-22,
     }
 }
 grid = uclchem.model.GridRunner(
     model_type="Cloud",
-    full_parameters=ParameterDictionary,
+    full_parameters=grid_dictionary,
     max_workers=4,
     grid_file="./output_3/grid_basic.h5",
     model_name_prefix="",
@@ -73,6 +72,11 @@ grid.models
 cloud = uclchem.model.load_model(file="./output_3/grid_basic.h5", name="9")
 
 # Now ```cloud``` behaves as any model object should, allowing us to perform the same analyses and plotting as done in previous notebooks.
+
+# Alternatively, you can iterate over each model using ```GridRunner.get_models()```:
+
+for model in grid.get_models():
+    print(model.get_final_abundances_of_species(['CO']))
 
 # # Complex Grid
 # The above was straightforward enough but what about a modeling a grid of shocks? Not only do we want to loop over relevant parameters, we also need to run preliminary models to give ourselves starting abundances. We can do this by taking advantage of the ```SequentialRunner``` class.
@@ -123,7 +127,7 @@ models_to_run = [
             "endAtFinalDensity": False,  # stop at finalTime
             "freefall": True,  # increase density in freefall
             "initialDens": 1e2,  # starting density
-            "finalDens": np.logspace(4, 6, 3),  # final density
+            "finalDens": np.logspace(4, 6, 2),  # final density
             "initialTemp": 10.0,  # temperature of gas
             "finalTime": 6.0e6,  # final time
             "rout": 0.1,  # radius of cloud in pc
@@ -141,14 +145,14 @@ models_to_run = [
             "reltol": 1e-6,
             "baseAv": 1,
         },
-        "shock_vel": np.linspace(10, 50, 3),
+        "shock_vel": np.linspace(10, 50, 2),
     }},
 ]
 
 complex_grid = uclchem.model.GridRunner(
     model_type="SequentialRunner",
     full_parameters=models_to_run,
-    max_workers=10,
+    max_workers=4,
     grid_file="./output_3/grid_complex.h5",
 )
 # -
