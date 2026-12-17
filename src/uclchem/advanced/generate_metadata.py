@@ -7,9 +7,9 @@ they require manual curation.
 
 Usage::
 
-    uclchem-generate-metadata            # update YAML in-place
-    uclchem-generate-metadata --dry-run  # print diff, do not write
-    uclchem-generate-metadata --check    # exit 1 if YAML would change (CI use)
+    uclchem - generate - metadata  # update YAML in-place
+    uclchem - generate - metadata - -dry - run  # print diff, do not write
+    uclchem - generate - metadata - -check  # exit 1 if YAML would change (CI use)
 
 """
 

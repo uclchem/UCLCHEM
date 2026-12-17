@@ -207,7 +207,7 @@ def test_cshock_disk(tmp_path):
     )
 
 
-def test_endAtFinalDensity_validation_disk(tmp_path):  # ruff: ignore[invalid-function-name]
+def test_endAtFinalDensity_validation_disk(tmp_path):  # ruff: ignore[non-lowercase-function-name]
     """Test that endAtFinalDensity=True raises error without freefall
     for Cloud with disk I/O"""
     params = {

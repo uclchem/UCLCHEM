@@ -25,16 +25,10 @@ This module provides functions to:
     df = analysis.read_output_file("output.dat")
 
     # Analyze CO chemistry
-    analysis.analysis(
-        "CO",
-        "output.dat",
-        "co_reactions.dat"
-    )
+    analysis.analysis("CO", "output.dat", "co_reactions.dat")
 
     # Check conservation
-    conservation = analysis.check_element_conservation(
-        df, ["C", "O", "N"]
-    )
+    conservation = analysis.check_element_conservation(df, ["C", "O", "N"])
 
 **See Also:**
 
@@ -1027,6 +1021,9 @@ def rate_constants_to_dy_and_rates(
     AssertionError
         If `species` or `reactions` is ``None`` after the validation guard
         (should not happen; indicates a logic error).
+    RuntimeError
+        If the index of the column of the reactant or product of a SURFSWAP
+        or BULKSWAP reaction is not a single integer.
 
     """
     if bool(species) != bool(reactions):
@@ -1187,10 +1184,13 @@ def rate_constants_to_dy_and_rates(
                 bswap_rates[str(r_bswap).replace("SWAP", "SWAP_GEOMETRIC")] = bswap
                 sswap_rates[str(r_sswap).replace("SWAP", "SWAP_GEOMETRIC")] = 0.0
                 # Immedidiately correct dy:
-                bswap_r_col = int(dy.columns.get_loc(r_bswap.get_reactants()[0]))  # type: ignore[arg-type]
-                bswap_p_col = int(dy.columns.get_loc(r_bswap.get_products()[0]))  # type: ignore[arg-type]
-                dy.iloc[row_pos, bswap_r_col] -= bswap  # type: ignore[index]
-                dy.iloc[row_pos, bswap_p_col] += bswap  # type: ignore[index]
+                bswap_r_col = dy.columns.get_loc(r_bswap.get_reactants()[0])
+                bswap_p_col = dy.columns.get_loc(r_bswap.get_products()[0])
+                if not isinstance(bswap_r_col, int) or not isinstance(bswap_p_col, int):
+                    msg = f"Expected bswap_r_col and bswap_p_col to be integers, but got {type(bswap_r_col).__name__} and {type(bswap_p_col).__name__} respectively."
+                    raise RuntimeError(msg)
+                dy.iloc[row_pos, bswap_r_col] -= bswap
+                dy.iloc[row_pos, bswap_p_col] += bswap
             else:
                 surfaceCoverage = 0.5 * GAS_DUST_DENSITY_RATIO / NUM_SITES_PER_GRAIN
                 sswap = (
@@ -1200,11 +1200,14 @@ def rate_constants_to_dy_and_rates(
                 )
                 bswap_rates[str(r_bswap).replace("SWAP", "SWAP_GEOMETRIC")] = 0.0
                 sswap_rates[str(r_sswap).replace("SWAP", "SWAP_GEOMETRIC")] = sswap
-                # Immediately correct dy (surface grows → #X buried into @X):
-                sswap_r_col = int(dy.columns.get_loc(r_sswap.get_reactants()[0]))  # type: ignore[arg-type]
-                sswap_p_col = int(dy.columns.get_loc(r_sswap.get_products()[0]))  # type: ignore[arg-type]
-                dy.iloc[row_pos, sswap_r_col] -= sswap  # type: ignore[index]
-                dy.iloc[row_pos, sswap_p_col] += sswap  # type: ignore[index]
+                # Immediately correct dy (surface grows -> #X buried into @X):
+                sswap_r_col = dy.columns.get_loc(r_sswap.get_reactants()[0])
+                sswap_p_col = dy.columns.get_loc(r_sswap.get_products()[0])
+                if not isinstance(sswap_r_col, int) or not isinstance(sswap_p_col, int):
+                    msg = f"Expected sswap_r_col and sswap_p_col to be integers, but got {type(sswap_r_col).__name__} and {type(sswap_p_col).__name__} respectively."
+                    raise RuntimeError(msg)
+                dy.iloc[row_pos, sswap_r_col] -= sswap
+                dy.iloc[row_pos, sswap_p_col] += sswap
         swap_rate_correction = pd.concat(
             (
                 swap_rate_correction,

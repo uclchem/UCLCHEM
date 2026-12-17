@@ -90,7 +90,7 @@ def test_ice_dependent_desorption_changes_chemistry() -> None:
     )
 
 
-def test_high_temp_CO_should_be_low() -> None:  # ruff: ignore[invalid-function-name]
+def test_high_temp_CO_should_be_low() -> None:  # ruff: ignore[non-lowercase-function-name]
     param_dict = {
         "endAtFinalDensity": False,
         "freefall": False,

@@ -29,29 +29,29 @@ def normalize_species_name(name: str) -> str:
 
     Examples
     --------
-    >>> normalize_species_name('H2O')
+    >>> normalize_species_name("H2O")
     'H2O'
-    >>> normalize_species_name('o-H2')
+    >>> normalize_species_name("o-H2")
     'o-H2'
     >>> # Elements are uppercased
-    >>> normalize_species_name('o-h2')
+    >>> normalize_species_name("o-h2")
     'o-H2'
     >>> # Prefix is lowercased
-    >>> normalize_species_name('O-H2')
+    >>> normalize_species_name("O-H2")
     'o-H2'
     >>> # Phase indications are kept
-    >>> normalize_species_name('#o-H2')
+    >>> normalize_species_name("#o-H2")
     '#o-H2'
 
     >>> # Negative ion: len==2, not a prefix
-    >>> normalize_species_name('C-')
+    >>> normalize_species_name("C-")
     'C-'
     >>> # Same for electrons
-    >>> normalize_species_name('E-')
+    >>> normalize_species_name("E-")
     'E-'
 
     >>> # Empty string is kept
-    >>> normalize_species_name('')
+    >>> normalize_species_name("")
     ''
     >>> # Falsy non-string value is turned into 'NAN'
     >>> normalize_species_name(None)
@@ -545,9 +545,9 @@ def pad_to_max_length(strings: Iterable[str]) -> list[str]:
 
     Examples
     --------
-    >>> pad_to_max_length(['a', 'bc'])
+    >>> pad_to_max_length(["a", "bc"])
     ['a ', 'bc']
-    >>> pad_to_max_length(['short  ', 'loooooong   '])
+    >>> pad_to_max_length(["short  ", "loooooong   "])
     ['short       ', 'loooooong   ']
 
     """
@@ -570,9 +570,9 @@ def is_bare_path(path: str | Path) -> bool:
 
     Examples
     --------
-    >>> is_bare_path(Path("directory")/'file.txt')
+    >>> is_bare_path(Path("directory") / "file.txt")
     False
-    >>> is_bare_path('file.txt')
+    >>> is_bare_path("file.txt")
     True
 
     """
@@ -594,13 +594,13 @@ def get_number_of_leading_spaces(string: str) -> int:
 
     Examples
     --------
-    >>> get_number_of_leading_spaces('hello')
+    >>> get_number_of_leading_spaces("hello")
     0
-    >>> get_number_of_leading_spaces('  hello')
+    >>> get_number_of_leading_spaces("  hello")
     2
-    >>> get_number_of_leading_spaces('  hello  ')
+    >>> get_number_of_leading_spaces("  hello  ")
     2
-    >>> get_number_of_leading_spaces('')
+    >>> get_number_of_leading_spaces("")
     0
 
     """

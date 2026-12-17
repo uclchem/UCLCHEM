@@ -106,13 +106,13 @@ def get_prefix_in_species_name(name: str) -> str:
 
     Examples
     --------
-    >>> get_prefix_in_species_name('o-H2')
+    >>> get_prefix_in_species_name("o-H2")
     'o'
     >>> # Ignores phase indications
-    >>> get_prefix_in_species_name('#o-H2')
+    >>> get_prefix_in_species_name("#o-H2")
     'o'
     >>> # Returns an empty string if no prefix is found
-    >>> get_prefix_in_species_name('#H2')
+    >>> get_prefix_in_species_name("#H2")
     ''
 
     """
@@ -136,10 +136,10 @@ def strip_prefix_from_species_name(name: str) -> str:
 
     Examples
     --------
-    >>> strip_prefix_from_species_name('o-H2')
+    >>> strip_prefix_from_species_name("o-H2")
     'H2'
     >>> # Keeps indication of phase
-    >>> strip_prefix_from_species_name('#o-H2')
+    >>> strip_prefix_from_species_name("#o-H2")
     '#H2'
 
     """
@@ -244,20 +244,20 @@ def determine_constituents(normalized_species_name: str) -> Counter[str]:
 
     Examples
     --------
-    >>> constituents = determine_constituents('H2')
+    >>> constituents = determine_constituents("H2")
     >>> # Has the right number of H atoms
-    >>> constituents['H']
+    >>> constituents["H"]
     2
     >>> # And 0 of the other atoms
-    >>> constituents['O']
+    >>> constituents["O"]
     0
 
-    >>> constituents = determine_constituents('(CH3)2')
-    >>> constituents['C'], constituents["H"]
+    >>> constituents = determine_constituents("(CH3)2")
+    >>> constituents["C"], constituents["H"]
     (2, 6)
 
-    >>> constituents = determine_constituents('C60')
-    >>> constituents['C']
+    >>> constituents = determine_constituents("C60")
+    >>> constituents["C"]
     60
 
     """
@@ -813,23 +813,23 @@ class Species:
 
         Examples
         --------
-        >>> species = Species(['H2'] + [0] * 10)
+        >>> species = Species(["H2"] + [0] * 10)
         >>> constituents = species.find_constituents()
         >>> # Has the right number of H atoms
-        >>> constituents['H']
+        >>> constituents["H"]
         2
         >>> # And 0 of the other atoms
-        >>> constituents['O']
+        >>> constituents["O"]
         0
 
-        >>> species = Species(['(CH3)2'] + [0] * 10)
+        >>> species = Species(["(CH3)2"] + [0] * 10)
         >>> constituents = species.find_constituents()
-        >>> constituents['C'], constituents["H"]
+        >>> constituents["C"], constituents["H"]
         (2, 6)
 
-        >>> species = Species(['C60'] + [0] * 10)
+        >>> species = Species(["C60"] + [0] * 10)
         >>> constituents = species.find_constituents()
-        >>> constituents['C']
+        >>> constituents["C"]
         60
 
         """

@@ -20,7 +20,7 @@ from uclchem.makerates.reaction import Reaction
 from uclchem.makerates.species import Species
 
 
-def Network(  # ruff: ignore[invalid-function-name]
+def Network(  # ruff: ignore[non-lowercase-function-name]
     species: list[Species] | None = None,
     reactions: list[Reaction] | None = None,
     **kwargs: Any,
@@ -72,9 +72,13 @@ def Network(  # ruff: ignore[invalid-function-name]
 
     >>> # New style (recommended)
     >>> from uclchem.makerates.network import Network, build_network
-    >>> network = Network.build(species_list, reactions_list, gas_phase_extrapolation=True)
+    >>> network = Network.build(
+    ...     species_list, reactions_list, gas_phase_extrapolation=True
+    ... )
     >>> # or
-    >>> network = build_network(species_list, reactions_list, gas_phase_extrapolation=True)
+    >>> network = build_network(
+    ...     species_list, reactions_list, gas_phase_extrapolation=True
+    ... )
 
     """
     if species is None or reactions is None:
@@ -148,7 +152,10 @@ class LoadedNetwork:
         Examples
         --------
         >>> # Build with validation
-        >>> from uclchem.makerates.io_functions import read_species_file, read_reaction_file
+        >>> from uclchem.makerates.io_functions import (
+        ...     read_species_file,
+        ...     read_reaction_file,
+        ... )
         >>> from uclchem.utils import UCLCHEM_ROOT_DIR
         >>>
         >>> species_path = UCLCHEM_ROOT_DIR / "species.csv"
@@ -162,8 +169,7 @@ class LoadedNetwork:
         >>> # Old style (deprecated)
         >>> network = LoadedNetwork()
         >>> network = LoadedNetwork(
-        ...     species_filepath=species_path,
-        ...     reactions_filepath=reactions_path
+        ...     species_filepath=species_path, reactions_filepath=reactions_path
         ... )
         >>> network = LoadedNetwork(species=species_list, reactions=reactions_list)
 

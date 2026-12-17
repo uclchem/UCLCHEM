@@ -82,10 +82,11 @@ class HeatingSettings:
     --------
     >>> from uclchem.advanced import HeatingSettings
     >>> settings = HeatingSettings()
-    >>> settings.print_configuration() # doctest: +SKIP
-    ...
+    >>> settings.print_configuration()  # doctest: +SKIP
     >>> # Switch photoelectric method (auto-disables Bakes when enabling Weingartner)
-    >>> settings.set_heating_mechanism(settings.PHOTOELECTRIC['WEINGARTNER'], enabled=True)
+    >>> settings.set_heating_mechanism(
+    ...     settings.PHOTOELECTRIC["WEINGARTNER"], enabled=True
+    ... )
     >>> # Disable H2 formation
     >>> settings.set_heating_mechanism(settings.H2_FORMATION, enabled=False)
     >>> # Reset all to the original state
@@ -195,7 +196,9 @@ class HeatingSettings:
         --------
         >>> settings = HeatingSettings()
         >>> # Enable Weingartner photoelectric (auto-disables Bakes)
-        >>> settings.set_heating_mechanism(settings.PHOTOELECTRIC['WEINGARTNER'], enabled=True)
+        >>> settings.set_heating_mechanism(
+        ...     settings.PHOTOELECTRIC["WEINGARTNER"], enabled=True
+        ... )
         >>> # Or disable H2 formation
         >>> settings.set_heating_mechanism(settings.H2_FORMATION, enabled=False)
 
@@ -318,7 +321,7 @@ class HeatingSettings:
         --------
         >>> settings = HeatingSettings()
         >>> state = settings.get_heating_modules()
-        >>> print(state['H2Formation'])
+        >>> print(state["H2Formation"])
         True
 
         """
@@ -343,7 +346,7 @@ class HeatingSettings:
         --------
         >>> settings = HeatingSettings()
         >>> state = settings.get_cooling_modules()
-        >>> print(state['AtomicLineEmission'])
+        >>> print(state["AtomicLineEmission"])
         True
 
         """
@@ -495,7 +498,7 @@ class HeatingSettings:
         Examples
         --------
         >>> settings = HeatingSettings()
-        >>> settings.set_coolant_directory("/custom/rates/") # doctest: +SKIP
+        >>> settings.set_coolant_directory("/custom/rates/")  # doctest: +SKIP
 
         """
         # Normalize to str for Fortran compatibility
@@ -585,15 +588,15 @@ class HeatingSettings:
         >>> settings = HeatingSettings()
         >>> # Default state
         >>> state = settings.get_heating_modules()
-        >>> state['H2Formation']
+        >>> state["H2Formation"]
         True
         >>> settings.set_heating_mechanism(settings.H2_FORMATION, enabled=False)
         >>> state = settings.get_heating_modules()
-        >>> state['H2Formation']
+        >>> state["H2Formation"]
         False
         >>> settings.reset_to_defaults()  # Restores original state
         >>> state = settings.get_heating_modules()
-        >>> state['H2Formation']
+        >>> state["H2Formation"]
         True
 
         """
@@ -618,8 +621,7 @@ class HeatingSettings:
         Examples
         --------
         >>> settings = HeatingSettings()
-        >>> settings.print_configuration() # doctest: +SKIP
-        ...
+        >>> settings.print_configuration()  # doctest: +SKIP
 
         """
         print("=" * 60)
@@ -799,7 +801,6 @@ def auto_initialize_coolant_directory() -> bool:
     >>> from uclchem.advanced.advanced_heating import auto_initialize_coolant_directory
     >>> if auto_initialize_coolant_directory():
     ...     print("Coolant data initialized successfully")
-    ...
     Coolant data initialized successfully
 
     """

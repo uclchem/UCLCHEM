@@ -31,14 +31,14 @@ Returns arrays/DataFrames instead of model objects.
     ...         "initialDens": 1e2,
     ...         "initialTemp": 10.0,
     ...         "finalTime": 1e6,
-    ...         "freefall": True
+    ...         "freefall": True,
     ...     }
     ... )
     >>>
     >>> # Check for errors and plot
     >>> cloud.check_error()
     Model ran successfully
-    >>> cloud.create_abundance_plot(["CO", "$CO"]) #doctest: +SKIP
+    >>> cloud.create_abundance_plot(["CO", "$CO"])  # doctest: +SKIP
 
 **Model Workflow:**
 
@@ -814,7 +814,7 @@ class AbstractModel(ABC):
         return obj
 
     @classmethod
-    def worker_build(cls, init_kwargs, shm_desc):  # ruff: ignore[missing-type-function-argument, undocumented-public-method]
+    def worker_build(cls, init_kwargs, shm_desc):  # ruff: ignore[unannotated-parameter, undocumented-public-method]
         obj = cls.__new__(cls)
         for k, v in init_kwargs.items():
             object.__setattr__(obj, k, v)  # ruff: ignore[unnecessary-dunder-call] bypass
@@ -1799,8 +1799,8 @@ class AbstractModel(ABC):
         >>> model = uclchem.model.Cloud(param_dict)
         >>> solver_stats = model.get_solver_stats_dataframe()
         >>> # Count failed attempts
-        >>> failures = solver_stats[solver_stats['ISTATE'] < 0]
-        >>> print(f"Failed attempts: {len(failures)}") # doctest: +ELLIPSIS
+        >>> failures = solver_stats[solver_stats["ISTATE"] < 0]
+        >>> print(f"Failed attempts: {len(failures)}")  # doctest: +ELLIPSIS
         Failed attempts: ...
 
         """
@@ -1849,10 +1849,9 @@ class AbstractModel(ABC):
         >>> failures = model.get_failed_solver_attempts()
         >>> if failures is not None:
         ...     print(f"Total retries needed: {len(failures)}")
-        ...     print(failures.groupby('ISTATE').size())
+        ...     print(failures.groupby("ISTATE").size())
         ... else:
         ...     print("No failures occurred.")
-        ...
         No failures occurred.
 
         """
@@ -1959,12 +1958,12 @@ class AbstractModel(ABC):
         KeyboardInterrupt
             If the run is interrupted via ``SIGINT`` while in progress.
 
-        """  # ruff: ignore[docstring-extraneous-exception] nested-handler
+        """  # ruff: ignore[extraneous-docstring-exception] nested-handler
         if self.was_read:
             msg = "This model was read. It can not be run. "
             raise RuntimeError(msg)
 
-        def _handler(signum, frame):  # ruff: ignore[unused-function-argument, missing-type-function-argument]
+        def _handler(signum, frame):  # ruff: ignore[unused-function-parameter, unannotated-parameter]
             try:
                 self._on_interrupt()  # your “final steps”
             finally:
@@ -2303,7 +2302,7 @@ class AbstractModel(ABC):
     def legacy_read_output_file(
         self,
         read_file: str | Path,
-        rate_constants_load_file: str | Path | None = None,  # ruff: ignore[unused-method-argument]
+        rate_constants_load_file: str | Path | None = None,  # ruff: ignore[unused-method-parameter]
     ) -> None:
         """Perform classic output file reading.
 
@@ -4298,7 +4297,7 @@ class Model(AbstractModel):
         }
 
 
-@register_model  # ty: ignore[invalid-argument-type]
+@register_model  # type: ignore[type-var, ty:invalid-argument-type]
 class SequentialRunner:  # type: ignore[type-var] # SequentialRunner is a composite wrapper, not a direct AbstractModel subclass
     """The SequentialRunner class allows for multiple models to be run back to back.
 
@@ -4663,13 +4662,13 @@ class _NoDaemonProcess(mp.Process):
         return False
 
     @daemon.setter
-    def daemon(self, value):  # ruff: ignore[missing-type-function-argument]
+    def daemon(self, value):  # ruff: ignore[unannotated-parameter]
         pass
 
 
 class _NoDaemonPool(mp_pool.Pool):
     @staticmethod
-    def Process(ctx, *args, **kwargs):  # ruff: ignore[missing-type-function-argument, unused-static-method-argument, invalid-function-name]
+    def Process(ctx, *args, **kwargs):  # ruff: ignore[unannotated-parameter, unused-static-method-parameter, non-lowercase-function-name]
         return _NoDaemonProcess(*args, **kwargs)
 
 
@@ -5160,7 +5159,7 @@ class GridRunner:
                 conserved = all(float(x[:1]) < 1 for x in conserve_dict.values())
             self.models[model_idx]["elements_conserved"] = conserved
 
-    def _handler(self, signum: Any, frame: Any) -> None:  # ruff: ignore[unused-method-argument]
+    def _handler(self, signum: Any, frame: Any) -> None:  # ruff: ignore[unused-method-parameter]
         try:
             self._on_interrupt()  # your “final steps”
         finally:
@@ -5168,7 +5167,7 @@ class GridRunner:
             signal.signal(signal.SIGINT, self._orig_sigint)
             raise KeyboardInterrupt
 
-    def _on_interrupt(self) -> None:  # ruff: ignore[no-self-use]
+    def _on_interrupt(self) -> None:  # ruff: ignore[unused-self]
         """Handle a keyboard interrupt during a grid run. Override in subclasses to add cleanup."""
         return
 

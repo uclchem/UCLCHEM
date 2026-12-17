@@ -519,15 +519,13 @@ class GeneralSettings:
         >>> settings.defaultparameters.initialdens = 500.0
         >>>
         >>> # List all settings in a module
-        >>> settings.defaultparameters.print_settings() # doctest: +SKIP
-        ...
+        >>> settings.defaultparameters.print_settings()  # doctest: +SKIP
         >>>
         >>> # Use context manager for temporary changes
         >>> with settings.temporary_changes():
         ...     settings.defaultparameters.initialdens = 1000.0
         ...     print(setting.get())
         ...     # Run model with modified settings
-        ...
         1000.0
         >>> # Settings automatically restored after context
         >>> print(setting.get())
@@ -771,7 +769,6 @@ class GeneralSettings:
         ...     settings.defaultparameters.initialdens = 5000.0
         ...     print(settings.defaultparameters.initialdens.get())
         ...     # Run model here
-        ...
         5000.0
         >>>
         >>> print(settings.defaultparameters.initialdens.get())

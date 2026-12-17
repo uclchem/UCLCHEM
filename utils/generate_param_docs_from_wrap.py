@@ -164,7 +164,7 @@ def get_parameter_info() -> dict[str, tuple[Any, str, str]]:
     return params
 
 
-def categorize_parameters(params: dict[str, tuple[Any, str, str]]) -> dict[str, list]:  # ruff: ignore[unused-function-argument]
+def categorize_parameters(params: dict[str, tuple[Any, str, str]]) -> dict[str, list]:  # ruff: ignore[unused-function-parameter]
     """Organize parameters into logical categories.
 
     Parameters

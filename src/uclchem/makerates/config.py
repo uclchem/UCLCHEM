@@ -31,7 +31,9 @@ class MakeratesConfig(BaseModel):
     Examples
     --------
     >>> from uclchem.utils import UCLCHEM_ROOT_DIR
-    >>> config = MakeratesConfig.from_yaml(UCLCHEM_ROOT_DIR / "../../Makerates/user_settings.yaml")
+    >>> config = MakeratesConfig.from_yaml(
+    ...     UCLCHEM_ROOT_DIR / "../../Makerates/user_settings.yaml"
+    ... )
     >>> print(config.species_file)
     data/default/default_species.csv
 

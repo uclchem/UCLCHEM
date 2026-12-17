@@ -637,9 +637,9 @@ def get_protostellar_Teff(
 
     Examples
     --------
-    >>> get_protostellar_Teff(1.0, mode=TempMode.SMOOTH)    # 1 L_sun, smooth
+    >>> get_protostellar_Teff(1.0, mode=TempMode.SMOOTH)  # 1 L_sun, smooth
     4788.72
-    >>> get_protostellar_Teff(1000.0, mode=TempMode.BINS)   # 1000 L_sun, bins
+    >>> get_protostellar_Teff(1000.0, mode=TempMode.BINS)  # 1000 L_sun, bins
     20000.0
 
     """
@@ -777,7 +777,7 @@ def remove_keys_with_none(dct: dict[str, Any]) -> dict[str, Any]:
 
     Examples
     --------
-    >>> dct = {'key_a': 'a', 'key_b': None}
+    >>> dct = {"key_a": "a", "key_b": None}
     >>> updated_dct = remove_keys_with_none(dct)
     >>> updated_dct
     {'key_a': 'a'}
@@ -807,7 +807,7 @@ def get_lowercase_copy(dct: Mapping[str, Any]) -> dict[str, Any]:
 
     Examples
     --------
-    >>> get_lowercase_copy({'KEY_A': 'A', 'kEy_B': 'b'})
+    >>> get_lowercase_copy({"KEY_A": "A", "kEy_B": "b"})
     {'key_a': 'A', 'key_b': 'b'}
 
     """
@@ -847,10 +847,10 @@ def pad_to_length(array: np.ndarray, length: int, **kwargs) -> np.ndarray:
     >>> pad_to_length(np.array([1, 2]), 4)
     array([1, 2, 0, 0])
     >>> # Takes same dtype as input array (by default)
-    >>> pad_to_length(np.array([1., 2.]), 4)
+    >>> pad_to_length(np.array([1.0, 2.0]), 4)
     array([1., 2., 0., 0.])
     >>> # Custom padding values can be specified by passing a kwarg
-    >>> pad_to_length(np.array([1., 2.]), 4, mode='symmetric')
+    >>> pad_to_length(np.array([1.0, 2.0]), 4, mode="symmetric")
     array([1., 2., 2., 1.])
 
     """
@@ -877,10 +877,10 @@ def strip_comment(string: str, comment_char: str = "!") -> str:
 
     Examples
     --------
-    >>> strip_comment('This is code ! This is a comment')
+    >>> strip_comment("This is code ! This is a comment")
     'This is code'
     >>> # Returns the string unchanged if there is no comment
-    >>> strip_comment('This does not have a comment')
+    >>> strip_comment("This does not have a comment")
     'This does not have a comment'
     >>> # Ensures that string literal comment chars are not comments
     >>> strip_comment('This "!" is not a comment')

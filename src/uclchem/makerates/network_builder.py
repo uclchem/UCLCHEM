@@ -64,7 +64,7 @@ class NetworkBuilder:
     ...     species=species_list,
     ...     reactions=reactions_list,
     ...     gas_phase_extrapolation=True,
-    ...     add_crp_photo_to_grain=True
+    ...     add_crp_photo_to_grain=True,
     ... )
     >>> network = builder.build()
 
@@ -1328,28 +1328,28 @@ class NetworkBuilder:
                     and ("O" in prods)
                     and ("C" in prods)
                 ),
-                "nR_C_hv": lambda reacs, prods: ("C" in reacs) and ("PHOTON" in reacs),  # ruff: ignore[unused-lambda-argument]
-                "nR_H2Form_CT": lambda reacs, prods: "H2FORM" in reacs,  # ruff: ignore[unused-lambda-argument]
+                "nR_C_hv": lambda reacs, prods: ("C" in reacs) and ("PHOTON" in reacs),  # ruff: ignore[unused-lambda-parameter]
+                "nR_H2Form_CT": lambda reacs, prods: "H2FORM" in reacs,  # ruff: ignore[unused-lambda-parameter]
                 "nR_H2Form_ERDes": lambda reacs, prods: (
                     ("H" in reacs) and ("#H" in reacs) and ("H2" in prods)
                 ),
                 "nR_H2Form_ER": lambda reacs, prods: (
                     ("H" in reacs) and ("#H" in reacs) and ("#H2" in prods)
                 ),
-                "nR_H2Form_LH": lambda reacs, prods: (  # ruff: ignore[unused-lambda-argument]
+                "nR_H2Form_LH": lambda reacs, prods: (  # ruff: ignore[unused-lambda-parameter]
                     (reacs.count("#H") == 2) and ("LH" in reacs)  # ruff: ignore[magic-value-comparison]
                 ),
-                "nR_H2Form_LHDes": lambda reacs, prods: (  # ruff: ignore[unused-lambda-argument]
+                "nR_H2Form_LHDes": lambda reacs, prods: (  # ruff: ignore[unused-lambda-parameter]
                     (reacs.count("#H") == 2) and ("LHDES" in reacs)  # ruff: ignore[magic-value-comparison]
                 ),
-                "nR_HFreeze": lambda reacs, prods: ("H" in reacs) and ("FREEZE" in reacs),  # ruff: ignore[unused-lambda-argument]
-                "nR_H2Freeze": lambda reacs, prods: (  # ruff: ignore[unused-lambda-argument]
+                "nR_HFreeze": lambda reacs, prods: ("H" in reacs) and ("FREEZE" in reacs),  # ruff: ignore[unused-lambda-parameter]
+                "nR_H2Freeze": lambda reacs, prods: (  # ruff: ignore[unused-lambda-parameter]
                     ("H2" in reacs) and ("FREEZE" in reacs)
                 ),
-                "nR_EFreeze": lambda reacs, prods: (  # ruff: ignore[unused-lambda-argument]
+                "nR_EFreeze": lambda reacs, prods: (  # ruff: ignore[unused-lambda-parameter]
                     ("E-" in reacs) and ("FREEZE" in reacs)
                 ),
-                "nR_H2_hv": lambda reacs, prods: ("H2" in reacs) and ("PHOTON" in reacs),  # ruff: ignore[unused-lambda-argument]
+                "nR_H2_hv": lambda reacs, prods: ("H2" in reacs) and ("PHOTON" in reacs),  # ruff: ignore[unused-lambda-parameter]
                 "nR_H2_crp": lambda reacs, prods: (
                     ("H2" in reacs) and ("CRP" in reacs) and (prods.count("H") == 2)  # ruff: ignore[magic-value-comparison]
                 ),

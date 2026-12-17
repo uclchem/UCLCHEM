@@ -288,7 +288,7 @@ def test_cshock_return_dataframe():
     )
 
 
-def test_endAtFinalDensity_with_collapse():  # ruff: ignore[invalid-function-name]
+def test_endAtFinalDensity_with_collapse():  # ruff: ignore[non-lowercase-function-name]
     """Test that endAtFinalDensity=True works correctly with Collapse models"""
     params = {
         "initialTemp": 10.0,
@@ -313,7 +313,7 @@ def test_endAtFinalDensity_with_collapse():  # ruff: ignore[invalid-function-nam
     )
 
 
-def test_endAtFinalDensity_validation():  # ruff: ignore[invalid-function-name]
+def test_endAtFinalDensity_validation():  # ruff: ignore[non-lowercase-function-name]
     """Test that endAtFinalDensity=True raises error without freefall for Cloud"""
     params = {
         "endAtFinalDensity": True,  # Invalid without freefall

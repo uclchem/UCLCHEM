@@ -36,14 +36,14 @@ repos:
   - repo: https://github.com/shellcheck-py/shellcheck-py
     # Using shellcheck-py instead of just shellcheck because shellcheck failed locally
     # because of missing docker executable.
-    rev: v0.11.0.1-1
+    rev: v0.12.0.1
     hooks:
       - id: shellcheck
         name: "[correctness] Check shell scripts"
         description: "Check for syntax and style errors in shell scripts"
 
   - repo: https://github.com/adhtruong/mirrors-typos
-    rev: v1.51.1
+    rev: v1.53.0
     hooks:
       - id: typos
         name: "[correctness] Check spelling errors"
@@ -62,7 +62,7 @@ repos:
 
   # Ruff: Code style, docstrings, etc
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.3
+    rev: v0.17.7
     hooks:
       - id: ruff
         name: "[correctness] Ruff linter"
@@ -70,7 +70,7 @@ repos:
         args: [--fix]
 
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.4.1
+    rev: v2.5.0
     hooks:
       - id: mypy
         name: "[correctness] Mypy type checking"
@@ -82,7 +82,7 @@ repos:
 
   - repo: https://github.com/astral-sh/ty-pre-commit
     # ty version.
-    rev: v0.0.96
+    rev: v1.5.0
     hooks:
       - id: ty
         name: "[correctness] ty type checking"
@@ -92,13 +92,14 @@ repos:
         # extension needs meson-python/gfortran in the env (no build isolation),
         # and ty resolves uclchem from src/ anyway.
         args: [--no-install-project, --all-extras]
+        additional_dependencies: [pandas, pandas-stubs, numpy]
 
   # ============================================================================
   # TIER 2: STYLE (Auto-fixable formatting and imports)
   # Purpose: Enforce consistent code style
   # ============================================================================
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.3
+    rev: v0.17.7
     hooks:
       - id: ruff-format
         name: "[style] Ruff formatter"
@@ -126,7 +127,7 @@ repos:
   # Purpose: Manage generated files and infrastructure
   # ============================================================================
   - repo: https://github.com/kynan/nbstripout
-    rev: 0.9.1
+    rev: 0.9.2
     hooks:
       - id: nbstripout
         name: "[assets] Strip notebook outputs"

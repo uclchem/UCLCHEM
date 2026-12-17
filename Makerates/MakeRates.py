@@ -25,7 +25,7 @@ from argparse import ArgumentDefaultsHelpFormatter, ArgumentParser
 _LOG_POSSIBLE_LEVELS = ("DEBUG", "INFO", "WARNING", "CRITICAL", "ERROR")
 
 
-def get_args():  # ruff: ignore[missing-return-type-undocumented-public-function]
+def get_args():  # ruff: ignore[missing-return-annotation-for-public-function]
     """Get the parsed arguments.
 
     Allows for interacting with MakeRates.py via the command line.

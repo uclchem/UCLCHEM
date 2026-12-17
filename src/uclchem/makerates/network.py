@@ -665,7 +665,9 @@ class Network(BaseNetwork, MutableNetworkABC):
         >>> network = Network.from_csv()
 
         >>> # Load old/custom network for analysis
-        >>> network = Network.from_csv('old/species.csv', 'old/reactions.csv') # doctest: +SKIP
+        >>> network = Network.from_csv(
+        ...     "old/species.csv", "old/reactions.csv"
+        ... )  # doctest: +SKIP
 
         """
         # Use defaults if not provided
@@ -722,14 +724,18 @@ class Network(BaseNetwork, MutableNetworkABC):
 
         Examples
         --------
-        >>> from uclchem.makerates.io_functions import read_species_file, read_reaction_file
+        >>> from uclchem.makerates.io_functions import (
+        ...     read_species_file,
+        ...     read_reaction_file,
+        ... )
         >>> from uclchem.utils import UCLCHEM_ROOT_DIR
         >>>
         >>> species_list, user_defined_bulk = read_species_file(  # doctest: +SKIP
         ...     UCLCHEM_ROOT_DIR / "../../Makerates/data/default/default_species.csv"
         ... )
         >>> reactions_list, dropped_reactions = read_reaction_file(  # doctest: +SKIP
-        ...     UCLCHEM_ROOT_DIR / "../../Makerates/data/default/default_grain_network.csv",
+        ...     UCLCHEM_ROOT_DIR
+        ...     / "../../Makerates/data/default/default_grain_network.csv",
         ...     species_list,
         ...     "UCL",
         ... )
@@ -771,14 +777,18 @@ class Network(BaseNetwork, MutableNetworkABC):
 
         Examples
         --------
-        >>> from uclchem.makerates.io_functions import read_species_file, read_reaction_file
+        >>> from uclchem.makerates.io_functions import (
+        ...     read_species_file,
+        ...     read_reaction_file,
+        ... )
         >>> from uclchem.utils import UCLCHEM_ROOT_DIR
         >>>
         >>> species_list, user_defined_bulk = read_species_file(  # doctest: +SKIP
         ...     UCLCHEM_ROOT_DIR / "../../Makerates/data/default/default_species.csv"
         ... )
         >>> reactions_list, dropped_reactions = read_reaction_file(  # doctest: +SKIP
-        ...     UCLCHEM_ROOT_DIR / "../../Makerates/data/default/default_grain_network.csv",
+        ...     UCLCHEM_ROOT_DIR
+        ...     / "../../Makerates/data/default/default_grain_network.csv",
         ...     species_list,
         ...     "UCL",
         ... )
@@ -786,7 +796,7 @@ class Network(BaseNetwork, MutableNetworkABC):
         ...     species=species_list,
         ...     reactions=reactions_list,
         ...     gas_phase_extrapolation=True,
-        ...     add_crp_photo_to_grain=True
+        ...     add_crp_photo_to_grain=True,
         ... )
 
         """
@@ -1183,7 +1193,7 @@ class Network(BaseNetwork, MutableNetworkABC):
         reaction_idx, _ = similar_reactions[0]
         if isinstance(self._reactions_dict[reaction_idx], CoupledReaction):
             warnings.warn(
-                f"Directly changing parameter of coupled reaction {self}. Consider instead changing parameter by changing its partner, {self._reactions_dict[reaction_idx].partner}.",  # type: ignore[attr-defined, ty:unresolved-attribute]
+                f"Directly changing parameter of coupled reaction {self}. Consider instead changing parameter by changing its partner, {self._reactions_dict[reaction_idx].partner}.",  # type: ignore[attr-defined, ty:missing-attribute]
                 category=UserWarning,
                 stacklevel=2,
             )
@@ -1256,10 +1266,11 @@ def load_network_from_csv(
 
     >>> # Load old version for comparison
     >>> old_network = load_network_from_csv(
-    ...     'archive/v3.0/species.csv',
-    ...     'archive/v3.0/reactions.csv'
-    ... ) # doctest: +SKIP
-    >>> print(f"Species added: {len(network.get_species_list()) - len(old_network.get_species_list())}") # doctest: +SKIP
+    ...     "archive/v3.0/species.csv", "archive/v3.0/reactions.csv"
+    ... )  # doctest: +SKIP
+    >>> print(
+    ...     f"Species added: {len(network.get_species_list()) - len(old_network.get_species_list())}"
+    ... )  # doctest: +SKIP
 
     """  # ruff: ignore[doc-line-too-long]
     return Network.from_csv(species_path, reactions_path)
@@ -1328,18 +1339,16 @@ def build_network(
 
     >>> # Build network with standard options
     >>> network = build_network(  # doctest: +SKIP
-    ...     species=species_list,
-    ...     reactions=reactions_list,
-    ...     gas_phase_extrapolation=True
+    ...     species=species_list, reactions=reactions_list, gas_phase_extrapolation=True
     ... )
 
     >>> # Build with custom exothermicity
     >>> network = build_network(
     ...     species=species_list,
     ...     reactions=reactions_list,
-    ...     derive_reaction_exothermicity=['PHOTON', 'CRP'],
-    ...     database_reaction_exothermicity=['custom_heating.csv']
-    ... ) # doctest: +SKIP
+    ...     derive_reaction_exothermicity=["PHOTON", "CRP"],
+    ...     database_reaction_exothermicity=["custom_heating.csv"],
+    ... )  # doctest: +SKIP
 
     """
     return Network.build(
@@ -1395,7 +1404,7 @@ def create_network(
     >>> network = create_network(species_list, reactions_list)  # doctest: +SKIP
     >>>
     >>> # Add some additional reactions
-    >>> network.add_reactions(additional_reactions) # doctest: +SKIP
+    >>> network.add_reactions(additional_reactions)  # doctest: +SKIP
 
     """
     return Network.from_lists(species, reactions)

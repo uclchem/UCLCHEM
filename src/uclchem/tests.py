@@ -17,7 +17,7 @@ from uclchem.constants import DEFAULT_ELEMENTS_TO_CHECK
 
 
 def test_ode_conservation(
-    element_list: Iterable[str] = DEFAULT_ELEMENTS_TO_CHECK,  # ruff: ignore[pytest-parameter-with-default-argument]
+    element_list: Iterable[str] = DEFAULT_ELEMENTS_TO_CHECK,  # ruff: ignore[pytest-parameter-with-default-value]
 ) -> dict[str, float]:
     """Test whether the ODEs conserve elements.
 

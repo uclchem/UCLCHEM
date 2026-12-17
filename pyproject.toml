@@ -138,6 +138,8 @@ allowed-confusables = ['α'] # Alpha, to indicate for example Lyman-α
 "src/uclchem/makerates/network_builder.py" = ["N802"]
 "src/uclchem/functional.py" = ["N807"]
 
+[tool.ruff.format]
+docstring-code-format = true
 
 [tool.typos.files]
 extend-exclude = [

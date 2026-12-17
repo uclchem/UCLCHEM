@@ -55,8 +55,12 @@ def skip_reaction_validation() -> Generator[None]:
     Examples
     --------
     >>> with skip_reaction_validation():
-    ...     reaction = Reaction(["#C2N", "#H", "LH", "#CH3CNH", "NAN", "NAN", "NAN"]+ [0] * 10)
-    >>> reaction = Reaction(["#C2N", "#H", "LH", "#CH3CNH", "NAN", "NAN", "NAN"] + [0] * 10)
+    ...     reaction = Reaction(
+    ...         ["#C2N", "#H", "LH", "#CH3CNH", "NAN", "NAN", "NAN"] + [0] * 10
+    ...     )
+    >>> reaction = Reaction(
+    ...     ["#C2N", "#H", "LH", "#CH3CNH", "NAN", "NAN", "NAN"] + [0] * 10
+    ... )
     Traceback (most recent call last):
     ...
     uclchem.makerates.reaction.ElementalConservationError: Elements not conserved in a reaction.
@@ -583,7 +587,9 @@ class Reaction:
 
         Examples
         --------
-        >>> reaction = Reaction(["#CH3OH", "#H", "LH", "#CH3O", "#H2", "NAN", "NAN"] + [0] * 10)
+        >>> reaction = Reaction(
+        ...     ["#CH3OH", "#H", "LH", "#CH3O", "#H2", "NAN", "NAN"] + [0] * 10
+        ... )
         >>> # Setting a custom reduced mass
         >>> reaction.set_reduced_mass(20.0)
         >>>
@@ -596,8 +602,10 @@ class Reaction:
         1.0
 
         >>> # It is called upon Reaction instantiation
-        >>> reaction = Reaction(["#CH3OH", "#OH", "LH", "#CH3O", "#H2O", "NAN", "NAN"] + [0] * 10)
-        >>> reaction.get_reduced_mass() # mass of atomic hydrogen
+        >>> reaction = Reaction(
+        ...     ["#CH3OH", "#OH", "LH", "#CH3O", "#H2O", "NAN", "NAN"] + [0] * 10
+        ... )
+        >>> reaction.get_reduced_mass()  # mass of atomic hydrogen
         1.0
 
         """
