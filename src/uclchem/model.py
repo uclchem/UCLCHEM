@@ -171,6 +171,10 @@ REGISTRY: dict[str, type[AbstractModel]] = {}
 
 T = TypeVar("T", bound="AbstractModel")
 
+_MP_CTX = mp.get_context("forkserver")
+_MP_CTX.set_forkserver_preload(["numpy", "pandas", "uclchem", "xarray"])
+_MP_PROCESS = mp.context.ForkServerProcess
+
 
 def register_model(cls: type[T]) -> type[T]:
     """Register a new model in the model registry.
@@ -1981,9 +1985,8 @@ class AbstractModel(ABC):
 
             snapshot = create_snapshot()
             init_kwargs = self._create_init_dict()
-            ctx = mp.get_context("spawn")
-            result_queue = ctx.Queue()
-            self._proc_handle = ctx.Process(
+            result_queue = _MP_CTX.Queue()
+            self._proc_handle = _MP_CTX.Process(
                 target=_worker_entry,
                 args=(
                     self.model_type,
@@ -2220,11 +2223,10 @@ class AbstractModel(ABC):
         """
         if self._data is not None and not bool(self._pickle_dict):
             for v in self._data.variables:
-                if np.shape(self._data[v].values) != ():
-                    if isinstance(self._data[v].values, tuple):
-                        self._pickle_dict[v] = self._data[v].to_numpy()[1].tolist()
-                    else:
-                        self._pickle_dict[v] = self._data[v].to_numpy().tolist()
+                values = self._data[v].to_numpy()
+                if np.shape(values) != ():
+                    arr = np.asarray(values[1] if isinstance(values, tuple) else values)
+                    self._pickle_dict[v] = arr.tolist() if arr.dtype == object else arr
                 else:
                     self._pickle_dict[v] = self._data[v].item()
             # Save metadata separately for pickle roundtrip
@@ -4602,10 +4604,9 @@ def _run_grid_model(
     with capture_fortran_output(label=f"model_{model_id}", log_file=log_file):
         model_obj = cls(
             **pending_model,
-            run_type=("managed" if model_type == "SequentialRunner" else "external"),
+            run_type="external",
         )
-        if model_type != "SequentialRunner":
-            model_obj.run()
+        model_obj.run()
     model_obj._coordinator_unlink_memory()
     model_obj.pickle()
     return model_id, model_obj
@@ -4656,7 +4657,7 @@ def _get_grid_parameter_value(model: AbstractModel, key: str) -> Any:
     return model._param_dict[param_key]
 
 
-class _NoDaemonProcess(mp.Process):
+class _NoDaemonProcess(_MP_PROCESS):  # type: ignore[name-defined]
     @property
     def daemon(self):
         return False
@@ -4667,6 +4668,10 @@ class _NoDaemonProcess(mp.Process):
 
 
 class _NoDaemonPool(mp_pool.Pool):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("context", _MP_CTX)
+        super().__init__(*args, **kwargs)
+
     @staticmethod
     def Process(ctx, *args, **kwargs):  # ruff: ignore[unannotated-parameter, unused-static-method-parameter, non-lowercase-function-name]
         return _NoDaemonProcess(*args, **kwargs)
@@ -4918,7 +4923,9 @@ class GridRunner:
             self.model_type,
         )
 
-        PoolClass = _NoDaemonPool if self.model_type == "SequentialRunner" else mp.Pool
+        PoolClass = (
+            _NoDaemonPool if self.model_type == "SequentialRunner" else _MP_CTX.Pool
+        )
 
         if not self._in_memory:
             file_obj = h5py.File(self.grid_file, "a")
@@ -4937,7 +4944,11 @@ class GridRunner:
                 model_id, model_object = result
                 try:
                     model_object.un_pickle()
-                    failed = model_object.success_flag != SuccessFlag.SUCCESS
+                    failed = (
+                        not model_object.success_flag
+                        if isinstance(model_object.success_flag, bool)
+                        else model_object.success_flag != SuccessFlag.SUCCESS
+                    )
                     if failed:
                         if model_object.success_flag is None:
                             msg = "SuccessFlag is None"
