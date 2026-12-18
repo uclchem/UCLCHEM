@@ -4,9 +4,9 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, Literal, NotRequired
-from typing_extensions import TypedDict
 
 import numpy as np
+from typing_extensions import TypedDict
 
 
 def normalize_species_name(name: str) -> str:
