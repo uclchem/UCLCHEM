@@ -85,7 +85,6 @@ param_dict = {
     "finalTime": 6.0e6,  # final time
     "rout": 0.1,  # radius of cloud in pc
     "baseAv": 1.0,  # visual extinction at cloud edge.
-    "abundSaveFile": "../examples/test-output/shockstart.dat",
 }
 
 shock_start = uclchem.model.Cloud(param_dict=param_dict)

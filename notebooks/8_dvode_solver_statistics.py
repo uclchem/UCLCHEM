@@ -39,7 +39,7 @@ params = {
     "initialDens": 1e5,
     "initialTemp": 10.0,
     "finalTime": 3e6,
-    "writetimestep": True,
+    "writeTimestepInfo": True,
 
 }
 

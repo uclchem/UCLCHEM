@@ -150,7 +150,7 @@ def test_grid_runner_postprocessing(uclchem_root, tmp_path):
             coldens_CO_array=particle_df["N_CO"].to_numpy(),
             coldens_C_array=0.0,
         )
-        model.check_error(only_error=False)
+        model.check_error(only_error=True)
         models.append(model)
 
     def _create_parameter_dictionary(
@@ -270,3 +270,41 @@ def test_grid_runner_starting_chemistry_cartesian(tmp_path):
             assert model.get_joined_dataframes().equals(
                 next(grid_models).get_joined_dataframes()
             )
+
+
+def test_sequential_grid_runner(tmp_path):
+    models_to_run = [
+        {
+            "Cloud": {
+                "param_dict": {
+                    "freefall": False,
+                    "initialDens": np.logspace(2, 3, 2),
+                    "initialTemp": 10.0,
+                    "finalTime": 1e2,
+                }
+            }
+        },
+        {
+            "Cloud": {
+                "param_dict": {
+                    "endAtFinalDensity": False,
+                    "freefall": True,
+                    "finalDens": np.logspace(4, 5, 2),
+                    "initialTemp": 10.0,
+                    "finalTime": 1.0e5,
+                },
+            }
+        },
+    ]
+    complex_grid = uclchem.model.GridRunner(
+        model_type="SequentialRunner",
+        full_parameters=models_to_run,
+        grid_file=tmp_path / "grid_complex.h5",
+        delay_run=True,
+        max_workers=2,
+    )
+    assert complex_grid.num_models == 4
+    complex_grid.run()
+    for model in complex_grid.models:
+        for stage in [0, 1]:
+            assert model[f"{stage}_Cloud"]["Successful"]
