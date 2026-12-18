@@ -47,7 +47,7 @@ def test_makerates_generates_same_files(tmp_path: Path):
 
 
 def test_makerates_invalid_log_level_raises():
-    result = subprocess.run(
+    result = subprocess.run(  # ruff: ignore[subprocess-run-without-check] testing for error
         [
             sys.executable,
             "MakeRates.py",
@@ -57,7 +57,6 @@ def test_makerates_invalid_log_level_raises():
         capture_output=True,
         text=True,
         cwd=MAKERATES_DIR,
-        check=True,
     )
 
     assert "invalid choice" in result.stderr
