@@ -18,7 +18,7 @@
 # This notebook demonstrates how to use the `advanced.GeneralSettings` class to modify UCLCHEM parameters instead of using parameter dictionaries. This provides a more object-oriented interface with better autocomplete, type checking, and state management.
 
 # %%
-# ty: ignore[unresolved-attribute]
+# ty: ignore[missing-attribute]
 
 import pathlib
 
@@ -74,7 +74,9 @@ try:
     settings.defaultparameters.freq_rel_tol = 0.1  # type: ignore[attr-defined]
     print(f"Set freq_rel_tol to: {settings.defaultparameters.freq_rel_tol.get()}")
 except Exception:
-    print("Note: freq_rel_tol not available until Fortran modules are rebuilt; see README.")
+    print(
+        "Note: freq_rel_tol not available until Fortran modules are rebuilt; see README."
+    )
 # ---
 
 # %% [markdown]

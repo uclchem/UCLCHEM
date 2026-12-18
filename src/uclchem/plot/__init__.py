@@ -20,13 +20,12 @@ chemical abundances and reaction rates from UCLCHEM models.
     >>> model.check_error()
     Model ran successfully
     >>>
-    >>> physics_df, chemistry_df, rate_constants_df = model.get_dataframes(
+    >>> physics_df, chemistry_df, rate_constants_df = model.get_split_dataframes(
     ...     with_rate_constants=True,
-    ...     joined=False,
     ... )
     >>> # Making a plot of the abundances over time
     >>> fig, ax = uclchem.plot.create_abundance_plot(
-    ...     model.get_joined_dataframes(), # need both "Time" and abundance columns in one dataframe
+    ...     model.get_joined_dataframes(),  # need both "Time" and abundances in one dataframe
     ...     ["H", "$H", "H2O", "$H2O", "CH3OH", "$CH3OH"],
     ... )
     >>>
@@ -46,11 +45,8 @@ chemical abundances and reaction rates from UCLCHEM models.
     >>>
     >>> # Plot top 5 reactions at a specific timestep
     >>> uclchem.plot.plot_rate_summary(
-    ...      production_df,
-    ...      destruction_df,
-    ...      step=50,
-    ...      top_k_rates=5
-    ...  ) # doctest: +SKIP
+    ...     production_df, destruction_df, step=50, top_k_rates=5
+    ... )  # doctest: +SKIP
 
 **Note:**
 
@@ -64,6 +60,7 @@ via methods like :meth:`~uclchem.model.AbstractModel.create_abundance_plot`.
 
 """
 
+from . import style as style
 from .compositions import create_abundance_plot, plot_rate_summary, plot_rates_deepdive
 from .panels import (
     draw_panel_abundances,

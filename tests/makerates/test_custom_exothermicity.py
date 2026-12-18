@@ -15,17 +15,17 @@ class TestConversionConstants:
     """Test conversion constants."""
 
     def test_avogadro_number(self):
-        assert heating.AVOGADRO_NUMBER == 6.02214076e23
+        assert pytest.approx(6.02214076e23) == heating.AVOGADRO_NUMBER
 
     def test_electron_volt_to_joule(self):
-        assert heating.EV_TO_JOULE == 1.602176634e-19
+        assert pytest.approx(1.602176634e-19) == heating.EV_TO_JOULE
 
     def test_derived_conversions(self):
         expected_ev_to_erg = heating.EV_TO_JOULE / heating.ERG_TO_JOULE
-        assert abs(heating.EV_TO_ERG - expected_ev_to_erg) < 1e-10
+        assert pytest.approx(expected_ev_to_erg) == heating.EV_TO_ERG
 
         expected_kcal_to_erg = heating.CALORIE_TO_JOULE * 1000.0 / heating.ERG_TO_JOULE
-        assert abs(heating.KCAL_TO_ERG - expected_kcal_to_erg) < 1e-10
+        assert pytest.approx(expected_kcal_to_erg) == heating.KCAL_TO_ERG
 
 
 class TestHeatingFunctions:
@@ -39,7 +39,9 @@ class TestHeatingFunctions:
             "H,H,NAN,H2,NAN,NAN,NAN,-4.52,ev_per_reaction\n"
             "CO,O,NAN,CO2,NAN,NAN,NAN,-5.5,ev\n"
         )
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+        with tempfile.NamedTemporaryFile(
+            encoding="utf-8", mode="w", suffix=".csv", delete=False
+        ) as f:
             f.write(csv_content)
             temp_path = f.name
         yield temp_path
@@ -75,7 +77,3 @@ class TestHeatingFunctions:
 
         products = heating.parse_species_from_row(row, "product")
         assert products == ["H2", "NAN", "NAN", "NAN"]
-
-
-if __name__ == "__main__":
-    pytest.main([__file__, "-v"])

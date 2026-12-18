@@ -1,4 +1,3 @@
-# TODO v4.0: Remove this module and all its usages.
 """Compatibility layer for old Network and LoadedNetwork APIs.
 
 This module provides backward compatibility wrappers for the old Network
@@ -21,7 +20,7 @@ from uclchem.makerates.reaction import Reaction
 from uclchem.makerates.species import Species
 
 
-def Network(  # noqa: N802
+def Network(  # ruff: ignore[non-lowercase-function-name]
     species: list[Species] | None = None,
     reactions: list[Reaction] | None = None,
     **kwargs: Any,
@@ -73,9 +72,13 @@ def Network(  # noqa: N802
 
     >>> # New style (recommended)
     >>> from uclchem.makerates.network import Network, build_network
-    >>> network = Network.build(species_list, reactions_list, gas_phase_extrapolation=True)
+    >>> network = Network.build(
+    ...     species_list, reactions_list, gas_phase_extrapolation=True
+    ... )
     >>> # or
-    >>> network = build_network(species_list, reactions_list, gas_phase_extrapolation=True)
+    >>> network = build_network(
+    ...     species_list, reactions_list, gas_phase_extrapolation=True
+    ... )
 
     """
     if species is None or reactions is None:
@@ -149,7 +152,10 @@ class LoadedNetwork:
         Examples
         --------
         >>> # Build with validation
-        >>> from uclchem.makerates.io_functions import read_species_file, read_reaction_file
+        >>> from uclchem.makerates.io_functions import (
+        ...     read_species_file,
+        ...     read_reaction_file,
+        ... )
         >>> from uclchem.utils import UCLCHEM_ROOT_DIR
         >>>
         >>> species_path = UCLCHEM_ROOT_DIR / "species.csv"
@@ -163,8 +169,7 @@ class LoadedNetwork:
         >>> # Old style (deprecated)
         >>> network = LoadedNetwork()
         >>> network = LoadedNetwork(
-        ...     species_filepath=species_path,
-        ...     reactions_filepath=reactions_path
+        ...     species_filepath=species_path, reactions_filepath=reactions_path
         ... )
         >>> network = LoadedNetwork(species=species_list, reactions=reactions_list)
 
@@ -207,18 +212,17 @@ class LoadedNetwork:
             )
 
             return NewNetwork.from_lists(species, reactions)
-        else:
-            # Loading from files
-            warnings.warn(
-                "LoadedNetwork(species_filepath=..., reactions_filepath=...) is deprecated. "
-                "Use Network.from_csv(species_path, reactions_path) or "
-                "load_network_from_csv(species_path, reactions_path) instead. "
-                "This will be removed in v4.0.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
+        # Loading from files
+        warnings.warn(
+            "LoadedNetwork(species_filepath=..., reactions_filepath=...) is deprecated. "
+            "Use Network.from_csv(species_path, reactions_path) or "
+            "load_network_from_csv(species_path, reactions_path) instead. "
+            "This will be removed in v4.0.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
 
-            return NewNetwork.from_csv(species_filepath, reactions_filepath)
+        return NewNetwork.from_csv(species_filepath, reactions_filepath)
 
 
 class NetworkState:

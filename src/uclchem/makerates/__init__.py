@@ -25,12 +25,12 @@ all files needed to compile UCLCHEM with your network.
     >>>
     >>> # Configure network builder
     >>> config = MakeratesConfig(
-    ...     species_file = makerates_dir / "default/default_species.csv",
-    ...     database_reaction_file = makerates_dir / "databases/umist22.csv",
-    ...     database_reaction_type = "UMIST",
-    ...     custom_reaction_file = makerates_dir/"default/default_grain_network.csv",
-    ...     custom_reaction_type = "UCL",
-    ...     output_directory = "./network_files/",
+    ...     species_file=makerates_dir / "default/default_species.csv",
+    ...     database_reaction_file=makerates_dir / "databases/umist22.csv",
+    ...     database_reaction_type="UMIST",
+    ...     custom_reaction_file=makerates_dir / "default/default_grain_network.csv",
+    ...     custom_reaction_type="UCL",
+    ...     output_directory="./network_files/",
     ... )
     >>>
     >>> # Generate network, write all necessary Fortran files
@@ -99,7 +99,20 @@ Species defined in CSV with:
     >>> templow = 0.0
     >>> temphigh = 10000.0
     >>> custom_reaction = Reaction(
-    ...     ["H", "CO", "NAN", "HCO", "NAN", "NAN", "NAN", alpha, beta, gamma, templow, temphigh],
+    ...     [
+    ...         "H",
+    ...         "CO",
+    ...         "NAN",
+    ...         "HCO",
+    ...         "NAN",
+    ...         "NAN",
+    ...         "NAN",
+    ...         alpha,
+    ...         beta,
+    ...         gamma,
+    ...         templow,
+    ...         temphigh,
+    ...     ],
     ... )
     >>> network.add_reactions(custom_reaction)
     >>>

@@ -37,7 +37,7 @@ def _normalize_for_comparison(text: str) -> str:
 
 def get_energy_levels_info(
     coolant_names: list[str],
-    coolant_files: list[str],
+    coolant_files: list[Path],
     data_dir: str | Path,
 ) -> tuple[int, int]:
     """Compute energy level information from coolant data files.
@@ -50,7 +50,7 @@ def get_energy_levels_info(
     ----------
     coolant_names : list[str]
         List of coolant species names (e.g., ['H', 'C+', 'O', ...])
-    coolant_files : list[str]
+    coolant_files : list[Path]
         List of coolant data file names (e.g., ['ly-a.dat', ...])
     data_dir : str | Path
         Directory containing the coolant data files
@@ -118,13 +118,19 @@ def get_energy_levels_info_from_runtime() -> tuple[int, int]:
 
     """
     coolant_names = [str(name.decode()).strip() for name in f2py_constants.coolantnames]
-    coolant_files = [str(fname.decode()).strip() for fname in f2py_constants.coolantfiles]
+    coolant_files = [
+        Path(str(fname.decode()).strip()) for fname in f2py_constants.coolantfiles
+    ]
 
     # Get data directory
     heating_settings = HeatingSettings()
     data_dir = heating_settings.get_coolant_directory()
 
     return get_energy_levels_info(coolant_names, coolant_files, data_dir)
+
+
+_LEVEL_MARKER = _normalize_for_comparison("NUMBER OF ENERGY LEVELS")
+_TRANSITION_MARKER = _normalize_for_comparison("NUMBER OF RADIATIVE TRANSITIONS")
 
 
 def validate_coolant_frequencies(
@@ -154,8 +160,6 @@ def validate_coolant_frequencies(
 
     """
     data_path = Path(data_dir)
-    level_marker = _normalize_for_comparison("NUMBER OF ENERGY LEVELS")
-    trans_marker = _normalize_for_comparison("NUMBER OF RADIATIVE TRANSITIONS")
 
     max_deviations = {}
 
@@ -172,7 +176,7 @@ def validate_coolant_frequencies(
         nlevel = 0
         level_start = -1
         for j, line in enumerate(lines):
-            if level_marker in _normalize_for_comparison(line):
+            if _LEVEL_MARKER in _normalize_for_comparison(line):
                 nlevel = int(lines[j + 1].strip())
                 level_start = j + 2  # skip the comment line after count
                 break
@@ -189,7 +193,7 @@ def validate_coolant_frequencies(
                     break
                 continue
             parts = line.split()
-            if len(parts) >= 3:  # noqa: PLR2004
+            if len(parts) >= 3:  # ruff: ignore[magic-value-comparison]
                 idx = int(parts[0])
                 energy_cm = float(parts[1])
                 energies[idx] = (
@@ -203,39 +207,37 @@ def validate_coolant_frequencies(
         max_dev = 0.0
         worst_transition = ""
         for j, line in enumerate(lines):
-            if trans_marker in _normalize_for_comparison(line):
-                ntrans = int(lines[j + 1].strip())
-                trans_start = j + 2  # skip comment line
-                count = 0
-                for k in range(trans_start, len(lines)):
-                    line = lines[k].strip()
-                    if not line or line.startswith("!"):
-                        if count >= ntrans:
-                            break
-                        continue
-                    parts = line.split()
-                    if len(parts) >= 5:  # noqa: PLR2004
-                        up = int(parts[1])
-                        low = int(parts[2])
-                        freq_ghz = float(parts[4])
-                        freq_file = freq_ghz * 1.0e9  # GHz -> Hz
+            if _TRANSITION_MARKER not in _normalize_for_comparison(line):
+                continue
+            ntrans = int(lines[j + 1].strip())
+            trans_start = j + 2  # skip comment line
+            count = 0
+            for line in (line.strip() for line in lines[trans_start:]):
+                if not line or line.startswith("!"):
+                    if count >= ntrans:
+                        break
+                    continue
+                parts = line.split()
+                if len(parts) < 5:  # ruff: ignore[magic-value-comparison]
+                    continue
+                up = int(parts[1])
+                low = int(parts[2])
+                freq_ghz = float(parts[4])
+                freq_file = freq_ghz * 1.0e9  # GHz -> Hz
 
-                        if up in energies and low in energies and freq_file > 0:
-                            freq_calc = (
-                                abs(energies[up] - energies[low]) / PLANCK_CONSTANT_CGS
-                            )
-                            rel_dev = abs(freq_calc - freq_file) / freq_file
-                            if rel_dev > max_dev:
-                                max_dev = rel_dev
-                                worst_transition = f"{up}->{low}"
-                        count += 1
-                        if count >= ntrans:
-                            break
-                break
+                if up in energies and low in energies and freq_file > 0:
+                    freq_calc = abs(energies[up] - energies[low]) / PLANCK_CONSTANT_CGS
+                    rel_dev = abs(freq_calc - freq_file) / freq_file
+                    if rel_dev > max_dev:
+                        max_dev = rel_dev
+                        worst_transition = f"{up}->{low}"
+                count += 1
+                if count >= ntrans:
+                    break
 
         max_deviations[coolant_name] = max_dev
 
-        if max_dev > 0.01:  # noqa: PLR2004 # Warn for > 1% deviation
+        if max_dev > 0.01:  # ruff: ignore[magic-value-comparison] # Warn for > 1% deviation
             _logger.warning(
                 f"Coolant '{coolant_name}' ({coolant_file}): max frequency deviation "
                 f"{max_dev:.4f} ({max_dev * 100:.2f}%) at transition {worst_transition}"
@@ -308,7 +310,7 @@ def load_coolant_level_names() -> dict[int, list[str]]:
                         continue
                     # Format: level_num energy weight qnum
                     parts = level_line.split()
-                    if len(parts) >= 4:  # noqa: PLR2004
+                    if len(parts) >= 4:  # ruff: ignore[magic-value-comparison]
                         qnum = parts[3]  # quantum number
                         level_names[i].append(f"{coolant_name}_{qnum}")
                         level_count += 1
