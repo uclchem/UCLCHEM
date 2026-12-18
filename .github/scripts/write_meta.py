@@ -30,7 +30,7 @@ meta = {
 }
 
 Path("executed_notebooks").mkdir(exist_ok=True, parents=True)
-with Path("executed_notebooks/meta.json").open("w") as fh:
+with Path("executed_notebooks/meta.json").open("w", encoding="utf-8") as fh:
     json.dump(meta, fh, indent=2)
 
 print(json.dumps(meta, indent=2))

@@ -121,7 +121,7 @@ def read_species_file(
     species_list = []
     # list to hold user defined bulk species (for adjusting binding energy)
     user_defined_bulk = []
-    with Path(file_name).open() as f:
+    with Path(file_name).open(encoding="utf-8") as f:
         reader = csv.reader(f, delimiter=",", quotechar="|")
         for idx, row in enumerate(reader):
             if row[0] == "NAME" or "!" in row[0]:
@@ -179,7 +179,7 @@ def read_reaction_file(
     keep_list.extend(species.get_name() for species in species_list)
 
     if ftype == "UMIST":
-        with Path(file_name).open() as f:
+        with Path(file_name).open(encoding="utf-8") as f:
             reader = csv.reader(f, delimiter=":", quotechar="|")
             for row in reader:
                 if row[0].startswith("#") or row[0].startswith("!"):
@@ -194,7 +194,7 @@ def read_reaction_file(
                         )
                     )
     elif ftype == "UCL":
-        with Path(file_name).open() as f:
+        with Path(file_name).open(encoding="utf-8") as f:
             reader = csv.reader(f, delimiter=",", quotechar="|")
             for row in reader:
                 if (len(row) > 1) and (row[0][0] != "!"):
@@ -257,7 +257,7 @@ def kida_parser(kida_file: str | Path) -> list[list[str | int | float]]:
         (1, {"skip": 11}),
     ]
     rows = []
-    with Path(kida_file).open() as f:
+    with Path(kida_file).open(encoding="utf-8") as f:
         f.readline()  # throw away header
         for line in f:  # then iterate over file
             if line.startswith("!"):
@@ -315,7 +315,7 @@ def read_grain_assisted_recombination_file(
         reactions.
 
     """
-    with Path(file_name).open() as fh:
+    with Path(file_name).open(encoding="utf-8") as fh:
         gar_parameters = _safe_load(fh)
     return gar_parameters
 
@@ -344,7 +344,7 @@ def read_coolants_file(file_name: str | Path) -> list[CoolantConfiguration]:
         If the "file" entries in coolants_file are not bare filenames.
 
     """
-    with Path(file_name).open() as fh:
+    with Path(file_name).open(encoding="utf-8") as fh:
         data = _safe_load(fh)
 
     if data is None:
@@ -396,7 +396,7 @@ def output_drops(
     # Print dropped reactions from grain file or write if many
     if write_files and dropped_reactions:
         _logger.info(f"\nReactions dropped from grain file written to {outputFile}\n")
-        with Path(outputFile).open("w") as f:
+        with Path(outputFile).open("w", encoding="utf-8") as f:
             writer = csv.writer(
                 f,
                 delimiter=",",
@@ -675,7 +675,9 @@ def write_f90_constants(
 
     """
     template_file_path = UCLCHEM_ROOT_DIR / "makerates" / template_file_path
-    constants = Path(template_file_path / "f2py_constants.f90").read_text()
+    constants = Path(template_file_path / "f2py_constants.f90").read_text(
+        encoding="utf-8"
+    )
 
     # Handle string arrays separately for coolants
     if "coolant_files" in replace_dict and "coolant_names" in replace_dict:
@@ -770,7 +772,7 @@ def write_f90_constants(
             "end module F2PY_CONSTANTS", extra_lines + "end module F2PY_CONSTANTS"
         )
 
-    with Path(output_file_name).open("w") as fh:
+    with Path(output_file_name).open("w", encoding="utf-8") as fh:
         fh.writelines(constants)
 
 
@@ -834,7 +836,7 @@ def write_species(file_name: str | Path, species_list: list[Species]) -> None:
         List of species objects for network
 
     """
-    with Path(file_name).open("w") as f:
+    with Path(file_name).open("w", encoding="utf-8") as f:
         writer = csv.writer(
             f,
             delimiter=",",
@@ -878,7 +880,7 @@ def write_reactions(file_name: Path, reaction_list: list[Reaction]) -> None:
         List of reaction objects for network
 
     """
-    with Path(file_name).open("w") as f:
+    with Path(file_name).open("w", encoding="utf-8") as f:
         writer = csv.writer(
             f,
             delimiter=",",
@@ -939,7 +941,7 @@ def write_odes_f90(
     ydotString = build_ode_string(
         species_list, reaction_list, enable_rates_storage=enable_rates_storage
     )
-    Path(file_name).write_text(ydotString)
+    Path(file_name).write_text(ydotString, encoding="utf-8")
 
 
 def write_jacobian(file_name: Path, species_list: list[Species]) -> None:
@@ -957,7 +959,7 @@ def write_jacobian(file_name: Path, species_list: list[Species]) -> None:
 
     """
     species_names = ""
-    with Path(file_name).open("w") as output:
+    with Path(file_name).open("w", encoding="utf-8") as output:
         for i, species in enumerate(species_list):
             species_names += species.get_name()
             losses = species.losses.split("+")
@@ -1638,7 +1640,7 @@ def write_network_file(
     species_list = network.get_species_list()
     reaction_list = network.get_reaction_list()
 
-    with file_name.open("w") as openFile:
+    with file_name.open("w", encoding="utf-8") as openFile:
         openFile.write(
             dedent("""        module network
             use constants, only: dp

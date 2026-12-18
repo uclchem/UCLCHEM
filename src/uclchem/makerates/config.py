@@ -655,7 +655,7 @@ database_reaction_type: "UMIST"
 # - Then reinstall: pip install .
 """
 
-        Path(output_path).write_text(template)
+        Path(output_path).write_text(template, encoding="utf-8")
 
         print(f"✓ Template configuration written to: {output_path}")
         print(

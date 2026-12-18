@@ -45,7 +45,7 @@ def legacy_file_without_dstep(tmp_path):
         f"3.0e5,1e4,10.0,10.0,1.0,1.0,1e-17,1,{species_values}\n",
     ]
 
-    with pathlib.Path(legacy_file).open("w") as f:
+    with pathlib.Path(legacy_file).open("w", encoding="utf-8") as f:
         f.write(header)
         f.writelines(data)
 

@@ -28,9 +28,11 @@ def test_get_total_elemental_abundance():
     elemental_abundances_fortran = uclchemwrap.chemistry.calculate_elemental_abundances(
         abundances
     )
-    for idx, element in enumerate(uclchemwrap.network.elem_names):
-        element = element.decode("utf-8").strip()
 
+    elements = (
+        element.decode("utf-8").strip() for element in uclchemwrap.network.elem_names
+    )
+    for idx, element in enumerate(elements):
         assert total_element_abundance(
             element, abundances_df
         ).to_numpy() == pytest.approx(elemental_abundances_fortran[idx])

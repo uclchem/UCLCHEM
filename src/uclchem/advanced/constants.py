@@ -30,7 +30,7 @@ def _load_fortran_metadata() -> tuple[set[str], set[str], set[str]]:
     """
     yaml_path = UCLCHEM_ROOT_DIR / "advanced" / "fortran_metadata.yaml"
 
-    with pathlib.Path(yaml_path).open() as f:
+    with pathlib.Path(yaml_path).open(encoding="utf-8") as f:
         metadata = _safe_load(f)
 
     # Flatten nested structure and convert to lowercase sets

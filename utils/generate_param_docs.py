@@ -19,10 +19,9 @@ if __name__ == "__main__":
     constants_file = argv[3]
     default_param_dictionary: dict[str, str | float | int | None] = {}
 
-    with Path(param_file).open() as f:
-        with Path(output_file).open("w") as output:
-            for line in f:
-                line = line.lower()
+    with Path(param_file).open(encoding="utf-8") as f:
+        with Path(output_file).open("w", encoding="utf-8") as output:
+            for line in (l.lower() for l in f):
                 if line.startswith("!"):
                     if not line.startswith("!!"):
                         output.write(line.replace("!", ""))
@@ -65,7 +64,7 @@ if __name__ == "__main__":
                         default_param_dictionary[key.lower()] = int(value)
 
         # Read constants and potentially modify them to update default_para_dictionary
-        with Path(constants_file).open() as constants_r:
+        with Path(constants_file).open(encoding="utf-8") as constants_r:
             lines = constants_r.readlines()
 
         default_dict_found = False
@@ -81,5 +80,5 @@ if __name__ == "__main__":
         if not default_dict_found:
             lines += [f"default_param_dictionary = {default_param_dictionary}\n"]
 
-        with Path(constants_file).open("w") as constants_w:
+        with Path(constants_file).open("w", encoding="utf-8") as constants_w:
             constants_w.writelines(lines)

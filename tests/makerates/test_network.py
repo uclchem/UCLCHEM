@@ -65,9 +65,9 @@ def test_get_all_coupled_to_reaction() -> None:
         if reaction == original_reaction:
             assert network.get_all_coupled_to_reaction(reaction) == coupled_reactions
         elif reaction in coupled_reactions:
-            reaction: CoupledReaction = reaction  # type: ignore[no-redef, ty:invalid-assignment] # Making mypy happy
-            assert isinstance(reaction, CoupledReaction)
-            assert reaction.partner == original_reaction
+            coupled_reaction: CoupledReaction = reaction  # type: ignore[assignment, ty:invalid-assignment] # Making mypy happy
+            assert isinstance(coupled_reaction, CoupledReaction)
+            assert coupled_reaction.partner == original_reaction
 
 
 add_bulk_reactions_data = [

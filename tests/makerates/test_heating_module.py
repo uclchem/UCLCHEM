@@ -31,7 +31,9 @@ class TestCustomExothermicities:
             "C,H,H,CH4,H,H,H,-10.0,ev_per_mol\n"
             "O,O,NAN,O2,NAN,NAN,NAN,-50000,joule/mol\n"
         )
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+        with tempfile.NamedTemporaryFile(
+            encoding="utf-8", mode="w", suffix=".csv", delete=False
+        ) as f:
             f.write(csv_content)
             temp_path = f.name
         yield temp_path

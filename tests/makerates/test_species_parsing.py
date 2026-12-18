@@ -25,7 +25,7 @@ test_sodium_norway_problem_data = [
 def test_sodium_norway_problem(series):
     series = add_dummy_values(series)
     df = pd.DataFrame([series])
-    with tempfile.NamedTemporaryFile("w", dir=".") as file:
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=".") as file:
         df.to_csv(file, index=False)
         file.flush()
         read_df = get_species_table(file=file.name)

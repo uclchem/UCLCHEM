@@ -39,7 +39,9 @@ class TestHeatingFunctions:
             "H,H,NAN,H2,NAN,NAN,NAN,-4.52,ev_per_reaction\n"
             "CO,O,NAN,CO2,NAN,NAN,NAN,-5.5,ev\n"
         )
-        with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False) as f:
+        with tempfile.NamedTemporaryFile(
+            encoding="utf-8", mode="w", suffix=".csv", delete=False
+        ) as f:
             f.write(csv_content)
             temp_path = f.name
         yield temp_path

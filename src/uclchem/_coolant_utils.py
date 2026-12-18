@@ -129,6 +129,10 @@ def get_energy_levels_info_from_runtime() -> tuple[int, int]:
     return get_energy_levels_info(coolant_names, coolant_files, data_dir)
 
 
+_LEVEL_MARKER = _normalize_for_comparison("NUMBER OF ENERGY LEVELS")
+_TRANSITION_MARKER = _normalize_for_comparison("NUMBER OF RADIATIVE TRANSITIONS")
+
+
 def validate_coolant_frequencies(
     coolant_names: list[str],
     coolant_files: list[str | Path],
@@ -156,8 +160,6 @@ def validate_coolant_frequencies(
 
     """
     data_path = Path(data_dir)
-    level_marker = _normalize_for_comparison("NUMBER OF ENERGY LEVELS")
-    trans_marker = _normalize_for_comparison("NUMBER OF RADIATIVE TRANSITIONS")
 
     max_deviations = {}
 
@@ -174,7 +176,7 @@ def validate_coolant_frequencies(
         nlevel = 0
         level_start = -1
         for j, line in enumerate(lines):
-            if level_marker in _normalize_for_comparison(line):
+            if _LEVEL_MARKER in _normalize_for_comparison(line):
                 nlevel = int(lines[j + 1].strip())
                 level_start = j + 2  # skip the comment line after count
                 break
@@ -205,35 +207,33 @@ def validate_coolant_frequencies(
         max_dev = 0.0
         worst_transition = ""
         for j, line in enumerate(lines):
-            if trans_marker in _normalize_for_comparison(line):
-                ntrans = int(lines[j + 1].strip())
-                trans_start = j + 2  # skip comment line
-                count = 0
-                for k in range(trans_start, len(lines)):
-                    line = lines[k].strip()
-                    if not line or line.startswith("!"):
-                        if count >= ntrans:
-                            break
-                        continue
-                    parts = line.split()
-                    if len(parts) >= 5:  # ruff: ignore[magic-value-comparison]
-                        up = int(parts[1])
-                        low = int(parts[2])
-                        freq_ghz = float(parts[4])
-                        freq_file = freq_ghz * 1.0e9  # GHz -> Hz
+            if _TRANSITION_MARKER not in _normalize_for_comparison(line):
+                continue
+            ntrans = int(lines[j + 1].strip())
+            trans_start = j + 2  # skip comment line
+            count = 0
+            for line in (line.strip() for line in lines[trans_start:]):
+                if not line or line.startswith("!"):
+                    if count >= ntrans:
+                        break
+                    continue
+                parts = line.split()
+                if len(parts) < 5:  # ruff: ignore[magic-value-comparison]
+                    continue
+                up = int(parts[1])
+                low = int(parts[2])
+                freq_ghz = float(parts[4])
+                freq_file = freq_ghz * 1.0e9  # GHz -> Hz
 
-                        if up in energies and low in energies and freq_file > 0:
-                            freq_calc = (
-                                abs(energies[up] - energies[low]) / PLANCK_CONSTANT_CGS
-                            )
-                            rel_dev = abs(freq_calc - freq_file) / freq_file
-                            if rel_dev > max_dev:
-                                max_dev = rel_dev
-                                worst_transition = f"{up}->{low}"
-                        count += 1
-                        if count >= ntrans:
-                            break
-                break
+                if up in energies and low in energies and freq_file > 0:
+                    freq_calc = abs(energies[up] - energies[low]) / PLANCK_CONSTANT_CGS
+                    rel_dev = abs(freq_calc - freq_file) / freq_file
+                    if rel_dev > max_dev:
+                        max_dev = rel_dev
+                        worst_transition = f"{up}->{low}"
+                count += 1
+                if count >= ntrans:
+                    break
 
         max_deviations[coolant_name] = max_dev
 

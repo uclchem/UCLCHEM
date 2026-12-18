@@ -21,5 +21,5 @@ def get_f2py_signature(*, write: bool = False) -> str:
     """
     signature = wrap.__doc__
     if write:
-        Path("signature_file.txt").write_text(signature)
+        Path("signature_file.txt").write_text(signature, encoding="utf-8")
     return signature

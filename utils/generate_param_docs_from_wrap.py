@@ -310,7 +310,7 @@ def generate_markdown(params: dict[str, tuple[Any, str, str]], output_file: str)
     """
     categories = categorize_parameters(params)
 
-    with pathlib.Path(output_file).open("w") as f:
+    with pathlib.Path(output_file).open("w", encoding="utf-8") as f:
         f.write("# UCLCHEM Parameters\n\n")
         f.write("*Auto-generated from compiled uclchemwrap.defaultparameters module*\n\n")
         f.write(

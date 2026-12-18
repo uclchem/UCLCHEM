@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from collections import Counter
 from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from typing import TYPE_CHECKING
 
@@ -25,7 +26,9 @@ if TYPE_CHECKING:
 _logger = logging.getLogger(__name__)
 
 # Global flag for validation control
-_skip_reaction_validation = False
+_skip_reaction_validation: ContextVar[bool] = ContextVar(
+    "_skip_reaction_validation", default=False
+)
 
 
 class ElementalConservationError(Exception):
@@ -68,13 +71,11 @@ def skip_reaction_validation() -> Generator[None]:
     ...
 
     """
-    global _skip_reaction_validation
-    old_value = _skip_reaction_validation
-    _skip_reaction_validation = True
+    token = _skip_reaction_validation.set(True)
     try:
         yield
     finally:
-        _skip_reaction_validation = old_value
+        _skip_reaction_validation.reset(token)
 
 
 REACTION_TYPES = frozenset(
@@ -313,7 +314,7 @@ class Reaction:
                 msg = "Input for Reaction should be a list of length 12 with optional 13th entry for reduced mass and 14th for extrapolation flag."
                 raise ValueError(msg) from e
 
-        if not _skip_reaction_validation:
+        if not _skip_reaction_validation.get():
             self.check_element_conservation()
             self.check_charge_conservation()
             self.check_reaction_type_is_possible()
@@ -617,8 +618,7 @@ class Reaction:
         reac_constituents = []
         reac_masses = []
         # Get all reactant species and their elemental buildup
-        for reac in reactants:
-            reac = strip_prefix_from_species_name(reac)
+        for reac in (strip_prefix_from_species_name(reac) for reac in reactants):
             atoms = determine_constituents(reac)
             reac_constituents.append(atoms)
             reac_masses.append(determine_molecular_mass(atoms))
@@ -627,8 +627,7 @@ class Reaction:
         # Get all product species and their elemental buildup
         prod_constituents = []
         prod_masses = []
-        for prod in products:
-            prod = strip_prefix_from_species_name(prod)
+        for prod in (strip_prefix_from_species_name(prod) for prod in products):
             atoms = determine_constituents(prod)
             prod_constituents.append(atoms)
             prod_masses.append(determine_molecular_mass(atoms))

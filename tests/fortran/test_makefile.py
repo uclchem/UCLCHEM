@@ -4,7 +4,11 @@ import subprocess
 def test_compilation(tmp_path):
     # Check that fortran is present:
     result = subprocess.run(
-        "gfortran --version", shell=True, text=True, capture_output=True
+        "gfortran --version",
+        shell=True,
+        text=True,
+        capture_output=True,
+        check=True,
     )
 
     assert result.returncode == 0, (
@@ -12,14 +16,24 @@ def test_compilation(tmp_path):
     )
 
     result = subprocess.run(
-        "make clean", shell=True, text=True, capture_output=True, cwd="src/fortran_src"
+        "make clean",
+        shell=True,
+        text=True,
+        capture_output=True,
+        cwd="src/fortran_src",
+        check=True,
     )
     assert result.returncode == 0, (
         f"'make clean' failed:\n{result.stdout}\n{result.stderr}"
     )
 
     result = subprocess.run(
-        "make", shell=True, text=True, capture_output=True, cwd="src/fortran_src"
+        "make",
+        shell=True,
+        text=True,
+        capture_output=True,
+        cwd="src/fortran_src",
+        check=True,
     )
     assert result.returncode == 0, f"'make' failed:\n{result.stdout}\n{result.stderr}"
 
@@ -34,6 +48,7 @@ def test_compilation(tmp_path):
             text=True,
             capture_output=True,
             cwd=".",
+            check=True,
         )
     assert result.returncode == 0, (
         f"'./uclchem CLOUD <param_dict_path>' failed:\n{result.stdout}\n{result.stderr}"

@@ -12,7 +12,7 @@ if __name__ == "__main__":
     for mdx_file in argv[1:]:
         lines = []
         ignore_lines = False
-        with Path(mdx_file).open() as f:
+        with Path(mdx_file).open(encoding="utf-8") as f:
             for line in f:
                 # if a line has style in it, change the flag
                 # this way, <style> makes the code start ignoring lines until </style>
@@ -26,5 +26,5 @@ if __name__ == "__main__":
                 # if no style, just add the line
                 elif not ignore_lines:
                     lines.append(line)
-        with Path(mdx_file).open("w") as f:
+        with Path(mdx_file).open("w", encoding="utf-8") as f:
             f.writelines(lines)

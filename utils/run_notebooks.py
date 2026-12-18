@@ -71,7 +71,10 @@ def ensure_ipykernel_installed(python_exec: str | Path) -> bool:
     try:
         # Check if ipykernel is already installed
         result = subprocess.run(
-            [str(python_exec), "-c", "import ipykernel"], capture_output=True, text=True
+            [str(python_exec), "-c", "import ipykernel"],
+            capture_output=True,
+            text=True,
+            check=True,
         )
         if result.returncode == 0:
             print("ipykernel is already installed")
@@ -88,6 +91,7 @@ def ensure_ipykernel_installed(python_exec: str | Path) -> bool:
             [str(python_exec), "-m", "pip", "install", "ipykernel"],
             capture_output=True,
             text=True,
+            check=True,
         )
         if result.returncode == 0:
             print("ipykernel installed successfully")
@@ -117,7 +121,10 @@ def find_existing_kernel_spec(python_exec: Path) -> str | None:
     try:
         # List all available kernel specs
         result = subprocess.run(
-            ["jupyter", "kernelspec", "list", "--json"], capture_output=True, text=True
+            ["jupyter", "kernelspec", "list", "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
         )
 
         if result.returncode == 0:
@@ -182,6 +189,7 @@ def create_kernel_spec(python_exec: Path) -> str | None:
             ],
             capture_output=True,
             text=True,
+            check=True,
         )
 
         if result.returncode == 0:
@@ -208,6 +216,7 @@ def cleanup_kernel_spec(kernel_name: str) -> None:
             subprocess.run(
                 ["jupyter", "kernelspec", "remove", kernel_name, "-f"],
                 capture_output=True,
+                check=True,
             )
             print(f"Cleaned up kernel spec: {kernel_name}")
         except Exception as e:

@@ -276,6 +276,7 @@ def test_network_cloud_model_runs(network_name, settings_file):
     result = subprocess.run(
         f"{sys.executable} -m pip install .",
         shell=True,
+        check=True,
         text=True,
         capture_output=True,
         cwd=str(UCLCHEM_ROOT_DIR),
@@ -306,6 +307,7 @@ print("OK")
         [sys.executable, "-c", script],
         capture_output=True,
         text=True,
+        check=True,
         timeout=120,
     )
     assert result.returncode == 0, (

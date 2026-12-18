@@ -95,7 +95,7 @@ def read_output_file(output_file: str | Path) -> pd.DataFrame:
         physical parameters of the model at every time step.
 
     """
-    with Path(output_file).open() as f:
+    with Path(output_file).open(encoding="utf-8") as f:
         data = read_csv(f)
     data.columns = data.columns.str.strip()
     return data
@@ -118,7 +118,7 @@ def read_rate_file(rate_file: str | Path) -> pd.DataFrame:
         and reaction rates (s-1) at each timestep.
 
     """
-    with Path(rate_file).open() as f:
+    with Path(rate_file).open(encoding="utf-8") as f:
         data = read_csv(f)
     data.columns = data.columns.str.strip()
     return data
@@ -280,7 +280,7 @@ def read_analysis(filepath: str | Path, species: str) -> tuple[pd.DataFrame, lis
     """
     msg = "This function will be deprecated in UCLCHEM 4.0 and is no longer actively maintained"
     raise DeprecationWarning(msg)
-    with Path(filepath).open() as file:
+    with Path(filepath).open(encoding="utf-8") as file:
         lines = file.readlines()
     for i, line in enumerate(lines):
         if "All Reactions" in line:
@@ -411,7 +411,7 @@ def analysis(
         ]
         formatted_reacs.extend(surftransfer_reacs)
 
-    with Path(analysis_file).open("w") as f:
+    with Path(analysis_file).open("w", encoding="utf-8") as f:
         f.write("All Reactions\n************************\n")
         f.writelines(reaction + "\n" for reaction in formatted_reacs)
         for _i, row in result_df.iterrows():
@@ -813,7 +813,7 @@ def _count_element(species_list: list[str], element: str) -> pd.Series:
     # confuse list contains elements whose symbols contain the target eg CL for C
     # We count both sets of species and remove the confuse list counts.
     confuse_list = [x for x in elementList if element in x]
-    confuse_list = sorted(confuse_list, key=lambda x: len(x), reverse=True)
+    confuse_list = sorted(confuse_list, key=len, reverse=True)
     confuse_list.remove(element)
     sums = species_series.str.count(element)
     for i in range(2, 10):
@@ -1295,8 +1295,9 @@ def get_production_and_destruction(
     """
     production = {}
     destruction = {}
-    for i, r in enumerate(dataframe.columns):
-        r = r.strip()
+
+    stripped_reaction_names = (r.strip() for r in dataframe.columns)
+    for i, r in enumerate(stripped_reaction_names):
         n_prod = r.split(" -> ")[-1].split(" + ").count(species)
         n_destr = r.split(" -> ")[0].split(" + ").count(species)
         col = dataframe.iloc[:, i]

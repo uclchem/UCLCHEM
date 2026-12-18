@@ -289,7 +289,7 @@ def main(argv: list[str] | None = None) -> None:
             sys.exit(1)
         return
 
-    Path(metadata_path).write_text(new_text)
+    Path(metadata_path).write_text(new_text, encoding="utf-8")
     print(f"Updated {metadata_path}")
     for mod, names in sorted(detected.items()):
         print(f"  {mod}: {names}")

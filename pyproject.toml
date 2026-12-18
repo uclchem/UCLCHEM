@@ -87,7 +87,7 @@ select = ["E", "F", "I", "W", "D", "B", "A",
     "PTH", 
     "LOG", 
     "TC", 
-    "PLC", "PLR", "PLE",
+    "PLC", "PLR", "PLE", "PLW",
     "FURB",
     "NPY",
     "PIE",
@@ -108,6 +108,8 @@ extend-ignore = [
     "PT003", # More verbose scope definition
     "PYI041", # More verbose type hints
     "RET504", # Allows for naming the returned variable in the docstring
+    "PLW0717", # Too noisy
+    "PLW2901", # Too noisy
 ]
 pycodestyle.max-doc-length = 100
 pydocstyle.convention = 'numpy'

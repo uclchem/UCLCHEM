@@ -57,6 +57,7 @@ def test_makerates_invalid_log_level_raises():
         capture_output=True,
         text=True,
         cwd=MAKERATES_DIR,
+        check=True,
     )
 
     assert "invalid choice" in result.stderr

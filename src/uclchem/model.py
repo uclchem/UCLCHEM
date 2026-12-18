@@ -2162,8 +2162,7 @@ class AbstractModel(ABC):
         save_data = self._data.copy()
 
         # Collect remaining non-array dataset variables into attributes (same behavior as before)
-        for v in save_data.variables:
-            v = str(v)  # Simply making mypy happy
+        for v in (str(var) for var in save_data.variables):
             if "_array" not in v and v != "_orig_sigint":
                 if np.shape(save_data[v].values) != ():
                     if isinstance(save_data[v].values, tuple):
@@ -2180,11 +2179,11 @@ class AbstractModel(ABC):
         model_group = file_obj.create_group(name)
         coord_grp = model_group.create_group("_coords")
         for coord_name, coord in save_data.coords.items():
-            coord_name = str(coord_name)  # Simply making mypy happy
-            self._write_array(coord_grp, coord_name, coord, float_dtype=float_dtype)
+            coord_name_str = str(coord_name)  # Simply making mypy happy
+            self._write_array(coord_grp, coord_name_str, coord, float_dtype=float_dtype)
         for var_name, var in save_data.data_vars.items():
-            var_name = str(var_name)  # Simply making mypy happy
-            self._write_array(model_group, var_name, var, float_dtype=float_dtype)
+            var_name_str = str(var_name)  # Simply making mypy happy
+            self._write_array(model_group, var_name_str, var, float_dtype=float_dtype)
         if opened_file:
             file_obj.flush()
             file_obj.close()
@@ -4024,10 +4023,12 @@ class Postprocess(AbstractModel):
                     "ncgrid": coldens_C_array,
                 },
             )
-            for key, array in self.postprocess_arrays.items():
-                if array is not None:
-                    if isinstance(array, float):
-                        array = np.ones(n_input) * array
+            for key, value in self.postprocess_arrays.items():
+                if value is not None:
+                    if isinstance(value, float):
+                        array = np.ones(n_input) * value
+                    else:
+                        array = value
                     if len(array) != n_input:
                         msg = "All arrays must be the same length"
                         raise ValueError(msg)
@@ -4225,10 +4226,12 @@ class Model(AbstractModel):
                 "radfieldgrid": radfield_array,
                 "zetagrid": zeta_array,
             }
-            for key, array in self.postprocess_arrays.items():
-                if array is not None:
-                    if isinstance(array, float):
-                        array = np.ones(n_input) * array
+            for key, value in self.postprocess_arrays.items():
+                if value is not None:
+                    if isinstance(value, float):
+                        array = np.ones(n_input) * value
+                    else:
+                        array = value
                     if len(array) != n_input:
                         msg = "All arrays must be the same length"
                         raise ValueError(msg)
@@ -4384,8 +4387,9 @@ class SequentialRunner:  # type: ignore[type-var] # SequentialRunner is a compos
         for base_model_dict in self.sequenced_model_parameters:
             if stage_failed:
                 break
-            for model_type, model_dict in base_model_dict.items():
-                model_type = verify_model_type(model_type)
+
+            for raw_model_type, model_dict in base_model_dict.items():
+                model_type = verify_model_type(raw_model_type)
                 model_dict["param_dict"] = {
                     k.lower(): v for k, v in model_dict["param_dict"].items()
                 }

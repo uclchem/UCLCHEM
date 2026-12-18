@@ -553,7 +553,7 @@ class SpeciesMatcher:
 
         """
         try:
-            with Path(session_file).open("w") as f:
+            with Path(session_file).open("w", encoding="utf-8") as f:
                 yaml.dump(session_data, f, indent=2, default_flow_style=False)
 
             completed = len(session_data.get("completed", {}))
@@ -576,7 +576,7 @@ class SpeciesMatcher:
             species mapping dictionary.
 
         """
-        with Path(resume_file).open() as f:
+        with Path(resume_file).open(encoding="utf-8") as f:
             session_data = yaml.safe_load(f)
 
         completed = session_data.get("completed", {})
@@ -641,7 +641,7 @@ class SpeciesMatcher:
             Species mapping dictionary
 
         """
-        with Path(mapping_path).open() as f:
+        with Path(mapping_path).open(encoding="utf-8") as f:
             mapping = yaml.safe_load(f)
 
         print(f"Loaded: {len(mapping)} species from {mapping_path}")

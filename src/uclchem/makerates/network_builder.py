@@ -397,7 +397,9 @@ class NetworkBuilder:
                 for products, alpha in species.get_freeze_products():
                     if species.get_name() == "E-":
                         # Set electron freeze out to zero:
-                        alpha = 0.0
+                        updated_alpha = 0.0
+                    else:
+                        updated_alpha = alpha
                     new_reactions.append(
                         Reaction(
                             [
@@ -405,7 +407,7 @@ class NetworkBuilder:
                                 "FREEZE",
                                 "NAN",
                                 *products,
-                                alpha,
+                                updated_alpha,
                                 0.0,
                                 species.get_binding_energy(),
                                 0.0,

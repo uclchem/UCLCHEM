@@ -11,7 +11,11 @@ from uclchem.makerates import run_makerates
 def test_package_installation():
     # Check that fortran is present:
     result = subprocess.run(
-        "gfortran --version", shell=True, text=True, capture_output=True
+        "gfortran --version",
+        shell=True,
+        text=True,
+        capture_output=True,
+        check=True,
     )
 
     assert result.returncode == 0, (
@@ -20,7 +24,9 @@ def test_package_installation():
 
     # Install the package using pip
     install_command = f"{sys.executable} -m pip install ."
-    result = subprocess.run(install_command, shell=True, text=True, capture_output=True)
+    result = subprocess.run(
+        install_command, shell=True, text=True, capture_output=True, check=True
+    )
 
     # Check if the installation was successful
     assert result.returncode == 0, (
@@ -43,7 +49,9 @@ def test_package_installation():
     except Exception as e:
         pytest.fail(f"Installing an alternative network failed: {e}")
 
-    result = subprocess.run(install_command, shell=True, text=True, capture_output=True)
+    result = subprocess.run(
+        install_command, shell=True, text=True, capture_output=True, check=True
+    )
 
     # Check if the installation was successful
     assert result.returncode == 0, (
